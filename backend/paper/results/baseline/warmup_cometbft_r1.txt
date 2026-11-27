@@ -1,0 +1,4 @@
+
+OPEN LOOP  100.0/s for 30.0s:  2,432/3,000 accepted, 70.5 votes/s, p50 5525.0 ms, p95 8146.8 ms, p99 9167.4 ms
+  failures by reason: {'503 Service Unavailable': 567, '503 LEDGER_UNAVAILABLE': 1}
+saved /app/paper/results/baseline/load_open_warmup_cometbft_r1.json

@@ -1,0 +1,3 @@
+
+OPEN LOOP  100.0/s for 30.0s:  3,000/3,000 accepted, 99.8 votes/s, p50 202.8 ms, p95 1917.8 ms, p99 2675.9 ms
+saved /app/paper/results/baseline/load_open_warmup_pulsar_r1.json

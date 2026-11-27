@@ -1,0 +1,4 @@
+
+OPEN LOOP  100.0/s for 60.0s:  5,999/6,000 accepted, 99.6 votes/s, p50 80.5 ms, p95 664.2 ms, p99 1480.2 ms
+  failures by reason: {'0 ClientOSError': 1}
+saved /app/paper/results/baseline/load_open_pulsar_r1.json

@@ -1,0 +1,33 @@
+[13:07:10] Ledgers: pulsar etcd cometbft; repeats 3; ceiling 20000 votes; latency 100/s for 60s; storage 20s
+[13:07:43] == Ledger: pulsar
+   free: Docker disk 203 GB, computer 34 GB
+[13:09:16]   warm-up: 100/s for 30s (not measured)
+[13:09:51] → pulsar latency at 100/s, run 1
+   free: Docker disk 203 GB, computer 34 GB
+[13:11:46]   warm-up: 100/s for 30s (not measured)
+[13:12:20] → pulsar latency at 100/s, run 2
+   free: Docker disk 202 GB, computer 34 GB
+[13:14:14]   warm-up: 100/s for 30s (not measured)
+[13:14:49] → pulsar latency at 100/s, run 3
+[13:15:55] == Ledger: etcd
+   free: Docker disk 203 GB, computer 34 GB
+[13:17:01]   warm-up: 100/s for 30s (not measured)
+[13:17:35] → etcd latency at 100/s, run 1
+   free: Docker disk 203 GB, computer 34 GB
+[13:18:58]   warm-up: 100/s for 30s (not measured)
+[13:19:32] → etcd latency at 100/s, run 2
+   free: Docker disk 203 GB, computer 34 GB
+[13:20:56]   warm-up: 100/s for 30s (not measured)
+[13:21:30] → etcd latency at 100/s, run 3
+[13:22:37] == Ledger: cometbft
+   free: Docker disk 203 GB, computer 34 GB
+[13:23:24]   warm-up: 100/s for 30s (not measured)
+[13:24:03] → cometbft latency at 100/s, run 1
+   free: Docker disk 202 GB, computer 33 GB
+[13:25:39]   warm-up: 100/s for 30s (not measured)
+[13:26:16] → cometbft latency at 100/s, run 2
+   free: Docker disk 202 GB, computer 32 GB
+[13:27:47]   warm-up: 100/s for 30s (not measured)
+[13:28:26] → cometbft latency at 100/s, run 3
+[13:29:40] Restoring the normal stack (Pulsar ledger, verification services on)
+[13:30:16] Done. Send the whole backend/paper/results/baseline folder (baseline_summary.md has the tables).

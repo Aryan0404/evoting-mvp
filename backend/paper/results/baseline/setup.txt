@@ -1,0 +1,9 @@
+date_utc: 2026-11-27T07:37:42Z
+git_commit: 384e475
+host: Apple M2, 16 GB
+docker: 8 CPUs, 11.8 GB
+pulsar: apachepulsar/pulsar:3.1.0, 4 bookies, E=3 Qw=2 Qa=2
+etcd: gcr.io/etcd-development/etcd:v3.5.17, 3 members
+cometbft: cometbft/cometbft:v0.38.17, 4 validators, timeout_commit 200ms, persistent_kvstore
+repeats: 3; votes: 20000; rate: 100; duration: 60; storage_seconds: 20
+parts: latency; latency_warmup_s: 30

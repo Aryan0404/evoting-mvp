@@ -1,0 +1,4 @@
+
+OPEN LOOP  100.0/s for 60.0s:  5,855/6,000 accepted, 96.7 votes/s, p50 1652.8 ms, p95 5237.2 ms, p99 6349.6 ms
+  failures by reason: {'503 Service Unavailable': 144, '0 ClientOSError': 1}
+saved /app/paper/results/baseline/load_open_pulsar_r2.json

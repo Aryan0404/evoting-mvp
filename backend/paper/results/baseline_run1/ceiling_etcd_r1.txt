@@ -1,0 +1,4 @@
+
+CLOSED LOOP  20,000 votes @ concurrency 100:  19,953 accepted, 134.7 votes/s, p50 280.2 ms, p95 2071.5 ms, p99 2741.4 ms  {'201': 19953, '503': 47}
+  failures by reason: {'503 Service Unavailable': 47}
+saved /app/paper/results/baseline/load_closed_etcd_r1.json

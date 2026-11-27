@@ -1,0 +1,25 @@
+{
+  "offered_rate": 100.0,
+  "duration_s": 60.0,
+  "invalid_fraction": 0.0,
+  "legit": {
+    "attempted": 6000,
+    "accepted": 5855,
+    "rejected_or_failed": 145,
+    "status_counts": {
+      "0": 1,
+      "201": 5855,
+      "503": 144
+    },
+    "wall_s": 60.55,
+    "throughput_per_s": 96.7,
+    "p50_ms": 1652.8,
+    "p95_ms": 5237.2,
+    "p99_ms": 6349.6,
+    "max_ms": 7949.0,
+    "errors": {
+      "503 Service Unavailable": 144,
+      "0 ClientOSError": 1
+    }
+  }
+}

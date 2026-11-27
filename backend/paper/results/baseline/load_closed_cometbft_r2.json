@@ -1,0 +1,21 @@
+{
+  "votes": 20000,
+  "concurrency": 100,
+  "attempted": 20000,
+  "accepted": 19963,
+  "rejected_or_failed": 37,
+  "status_counts": {
+    "201": 19963,
+    "503": 37
+  },
+  "wall_s": 577.66,
+  "throughput_per_s": 34.6,
+  "p50_ms": 2571.0,
+  "p95_ms": 5563.3,
+  "p99_ms": 9040.8,
+  "max_ms": 20673.1,
+  "errors": {
+    "503 Service Unavailable": 35,
+    "503 LEDGER_UNAVAILABLE": 2
+  }
+}

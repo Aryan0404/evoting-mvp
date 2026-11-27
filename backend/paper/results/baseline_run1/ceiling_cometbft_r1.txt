@@ -1,0 +1,4 @@
+
+CLOSED LOOP  20,000 votes @ concurrency 100:  19,998 accepted, 47.8 votes/s, p50 1951.1 ms, p95 3605.0 ms, p99 5021.5 ms  {'201': 19998, '503': 2}
+  failures by reason: {'503 Service Unavailable': 1, '503 LEDGER_UNAVAILABLE': 1}
+saved /app/paper/results/baseline/load_closed_cometbft_r1.json

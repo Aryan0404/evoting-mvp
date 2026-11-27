@@ -1,0 +1,155 @@
+# docker-compose.baseline.yml
+# ─────────────────────────────────────────────────────────────────────────────
+# Controlled baseline (paper, Section 6.3): two consensus-ordered ledgers that
+# the same collectors can append to instead of Pulsar/BookKeeper.
+#
+#   etcd      3 members, Raft            (profile "etcd")
+#   cometbft  4 validators, BFT          (profile "bft")
+#
+# Used together with the cluster files by ./run_baseline.sh:
+#   docker compose -f docker-compose.yml -f docker-compose.cluster.yml \
+#                  -f docker-compose.baseline.yml --profile etcd up -d
+# Nothing here starts unless its profile is named, so the other experiment
+# scripts are unaffected.
+# ─────────────────────────────────────────────────────────────────────────────
+
+x-etcd: &etcd
+  image: ${ETCD_IMAGE:-gcr.io/etcd-development/etcd:v3.5.17}
+  profiles: ["etcd"]
+  restart: "no"
+
+x-cometbft: &cometbft
+  image: ${COMETBFT_IMAGE:-cometbft/cometbft:v0.38.17}
+  profiles: ["bft"]
+  restart: on-failure   # a validator that starts before its peers resolve in DNS retries
+  user: root
+  entrypoint: ["/bin/sh", "-c"]
+  volumes:
+    - cometbft_data:/data
+  depends_on:
+    cometbft-init:
+      condition: service_completed_successfully
+
+services:
+  # The collectors read the ledger choice from the environment; the default
+  # (pulsar) leaves every other experiment exactly as before.
+  backend:
+    environment:
+      LEDGER_BACKEND: ${LEDGER_BACKEND:-pulsar}
+      ETCD_ENDPOINTS: http://etcd1:2379,http://etcd2:2379,http://etcd3:2379
+      COMETBFT_ENDPOINTS: http://cometbft0:26657,http://cometbft1:26657,http://cometbft2:26657,http://cometbft3:26657
+      BASELINE_MAX_CONNECTIONS: "256"
+      BASELINE_TIMEOUT_S: "40"
+
+  etcd1:
+    <<: *etcd
+    command:
+      - /usr/local/bin/etcd
+      - --name=etcd1
+      - --advertise-client-urls=http://etcd1:2379
+      - --initial-advertise-peer-urls=http://etcd1:2380
+      - --listen-client-urls=http://0.0.0.0:2379
+      - --listen-peer-urls=http://0.0.0.0:2380
+      - --initial-cluster=etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380
+      - --initial-cluster-state=new
+      - --initial-cluster-token=evoting-baseline
+      - --data-dir=/etcd-data
+      - --quota-backend-bytes=8589934592
+      - --max-request-bytes=2097152
+      - --snapshot-count=100000
+      - --log-level=error
+  etcd2:
+    <<: *etcd
+    command:
+      - /usr/local/bin/etcd
+      - --name=etcd2
+      - --advertise-client-urls=http://etcd2:2379
+      - --initial-advertise-peer-urls=http://etcd2:2380
+      - --listen-client-urls=http://0.0.0.0:2379
+      - --listen-peer-urls=http://0.0.0.0:2380
+      - --initial-cluster=etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380
+      - --initial-cluster-state=new
+      - --initial-cluster-token=evoting-baseline
+      - --data-dir=/etcd-data
+      - --quota-backend-bytes=8589934592
+      - --max-request-bytes=2097152
+      - --snapshot-count=100000
+      - --log-level=error
+  etcd3:
+    <<: *etcd
+    command:
+      - /usr/local/bin/etcd
+      - --name=etcd3
+      - --advertise-client-urls=http://etcd3:2379
+      - --initial-advertise-peer-urls=http://etcd3:2380
+      - --listen-client-urls=http://0.0.0.0:2379
+      - --listen-peer-urls=http://0.0.0.0:2380
+      - --initial-cluster=etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380
+      - --initial-cluster-state=new
+      - --initial-cluster-token=evoting-baseline
+      - --data-dir=/etcd-data
+      - --quota-backend-bytes=8589934592
+      - --max-request-bytes=2097152
+      - --snapshot-count=100000
+      - --log-level=error
+
+  # Generates a 4-validator testnet once per volume, then tunes it:
+  #   timeout_commit      block interval (CometBFT default 1s; 200ms here, tuned for throughput)
+  #   subscriptions       enough for one broadcast_tx_commit per open connection
+  #   mempool size        room for every in-flight ballot
+  #   addr_book_strict    off, because Docker addresses are private
+  cometbft-init:
+    image: ${COMETBFT_IMAGE:-cometbft/cometbft:v0.38.17}
+    profiles: ["bft"]
+    restart: "no"
+    user: root
+    entrypoint: ["/bin/sh", "-c"]
+    environment:
+      TIMEOUT_COMMIT: ${COMETBFT_TIMEOUT_COMMIT:-200ms}
+    volumes:
+      - cometbft_data:/data
+    command:
+      - |
+        set -e
+        if [ ! -f /data/node0/config/genesis.json ]; then
+          cometbft testnet --v 4 --o /data --hostname-prefix cometbft --populate-persistent-peers
+          for i in 0 1 2 3; do
+            c=/data/node$$i/config/config.toml
+            sed -i \
+              -e "s|^timeout_commit = .*|timeout_commit = \"$$TIMEOUT_COMMIT\"|" \
+              -e "s|^max_subscription_clients = .*|max_subscription_clients = 4000|" \
+              -e "s|^max_subscriptions_per_client = .*|max_subscriptions_per_client = 50|" \
+              -e "s|^timeout_broadcast_tx_commit = .*|timeout_broadcast_tx_commit = \"30s\"|" \
+              -e "s|^max_open_connections = .*|max_open_connections = 4000|" \
+              -e "s|^size = .*|size = 100000|" \
+              -e "s|^addr_book_strict = .*|addr_book_strict = false|" \
+              -e "s|^allow_duplicate_ip = .*|allow_duplicate_ip = true|" \
+              -e "s|^log_level = .*|log_level = \"error\"|" \
+              $$c
+          done
+        fi
+        grep -E "^(timeout_commit|max_subscription_clients|size|addr_book_strict) =" /data/node0/config/config.toml
+
+  cometbft0:
+    <<: *cometbft
+    environment:
+      CMTHOME: /data/node0   # the image sets CMTHOME=/cometbft, which overrides --home
+    command: ["exec cometbft node --home /data/node0 --proxy_app=persistent_kvstore --rpc.laddr=tcp://0.0.0.0:26657"]
+  cometbft1:
+    <<: *cometbft
+    environment:
+      CMTHOME: /data/node1   # the image sets CMTHOME=/cometbft, which overrides --home
+    command: ["exec cometbft node --home /data/node1 --proxy_app=persistent_kvstore --rpc.laddr=tcp://0.0.0.0:26657"]
+  cometbft2:
+    <<: *cometbft
+    environment:
+      CMTHOME: /data/node2   # the image sets CMTHOME=/cometbft, which overrides --home
+    command: ["exec cometbft node --home /data/node2 --proxy_app=persistent_kvstore --rpc.laddr=tcp://0.0.0.0:26657"]
+  cometbft3:
+    <<: *cometbft
+    environment:
+      CMTHOME: /data/node3   # the image sets CMTHOME=/cometbft, which overrides --home
+    command: ["exec cometbft node --home /data/node3 --proxy_app=persistent_kvstore --rpc.laddr=tcp://0.0.0.0:26657"]
+
+volumes:
+  cometbft_data: {}

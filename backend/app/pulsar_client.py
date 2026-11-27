@@ -107,6 +107,12 @@ async def publish_ballot(payload: bytes, partition_key: Optional[str] = None) ->
     Still raises on failure so the caller can REFUSE the vote rather than let it
     be silently lost. A vote the ledger did not confirm is not a cast vote.
     """
+    # Controlled baseline (Section 6.3): the same collectors, appending to a
+    # consensus-ordered log instead. Default (pulsar) is unchanged.
+    from app import baseline_ledgers
+    if baseline_ledgers.backend_name() != "pulsar":
+        return await baseline_ledgers.publish(payload, partition_key or "")
+
     import pulsar
 
     producer = await get_producer()
@@ -150,6 +156,8 @@ def _subscribe_sync(subscription_name: str, from_earliest: bool = True):
 async def close_pulsar():
     """Gracefully close the producer and client on shutdown."""
     global _client, _producer
+    from app import baseline_ledgers
+    await baseline_ledgers.close()
     loop = asyncio.get_event_loop()
     if _producer is not None:
         await loop.run_in_executor(None, _producer.close)

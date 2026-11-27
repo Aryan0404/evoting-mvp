@@ -1,0 +1,3 @@
+
+OPEN LOOP  100.0/s for 60.0s:  6,000/6,000 accepted, 99.9 votes/s, p50 49.6 ms, p95 93.9 ms, p99 194.3 ms
+saved /app/paper/results/baseline/load_open_pulsar_r2.json

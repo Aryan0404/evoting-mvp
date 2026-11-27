@@ -1,0 +1,24 @@
+{
+  "offered_rate": 100.0,
+  "duration_s": 30.0,
+  "invalid_fraction": 0.0,
+  "legit": {
+    "attempted": 3000,
+    "accepted": 2185,
+    "rejected_or_failed": 815,
+    "status_counts": {
+      "201": 2185,
+      "503": 815
+    },
+    "wall_s": 34.26,
+    "throughput_per_s": 63.8,
+    "p50_ms": 6376.3,
+    "p95_ms": 9144.5,
+    "p99_ms": 10223.4,
+    "max_ms": 13071.5,
+    "errors": {
+      "503 Service Unavailable": 813,
+      "503 LEDGER_UNAVAILABLE": 2
+    }
+  }
+}

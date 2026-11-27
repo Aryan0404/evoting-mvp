@@ -1,0 +1,4 @@
+
+CLOSED LOOP  20,000 votes @ concurrency 100:  19,991 accepted, 117.9 votes/s, p50 519.9 ms, p95 2370.2 ms, p99 3472.9 ms  {'201': 19991, '503': 9}
+  failures by reason: {'503 Service Unavailable': 9}
+saved /app/paper/results/baseline/load_closed_pulsar_r1.json

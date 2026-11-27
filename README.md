@@ -73,6 +73,26 @@ Results are written to `backend/paper/results/docker/`.
 | `lit-ledger` | Replicated ledger offered 1,000–8,000 ballot records/s, read back and compared byte for byte |
 | `lit-crypto` | Verifying election records of 25–1,341 ballots (6 contests), per-operation costs for a 7-contest ballot, tally of 64 and 1,024 voters |
 
+### Consensus baseline on the same machine
+
+`./run_baseline.sh` measures what removing consensus from the write path is worth. The same collectors, the same ballots and the same Algorithm 1 checks append to three ledgers in turn, one at a time on the same machine:
+
+| Ledger | Ordering per vote |
+|---|---|
+| Pulsar + 4 BookKeeper nodes (E=3, Qw=2, Qa=2) | none (the proposed design) |
+| etcd, 3 members | Raft (crash-fault tolerant) |
+| CometBFT, 4 validators, built-in persistent kvstore | Tendermint BFT (one Byzantine validator tolerated) |
+
+For each ledger, three runs each of: the ledger alone with no ballot checks, the closed-loop ceiling (20,000 votes, concurrency 100) and latency at 100 votes/s for 60 s. Every run starts from an empty ledger. The verification services are stopped and the other ledgers are switched off during all runs, so each ledger gets the same machine.
+
+```bash
+./run_paper_experiments.sh smoke   # once, if not done already (creates .env, builds the stack)
+./run_baseline.sh smoke            # about 10 minutes: checks that all three ledgers work
+./run_baseline.sh                  # the full baseline, about 60–80 minutes
+```
+
+The first run downloads the etcd and CometBFT images once. Results go to `backend/paper/results/baseline/`; `baseline_summary.md` has the three tables. The CometBFT block interval is 200 ms (`COMETBFT_TIMEOUT_COMMIT`; the CometBFT default is 1 s). `REPEATS`, `VOTES`, `RATE`, `DURATION` and `STORAGE_SECONDS` can be set in the environment.
+
 ### Troubleshooting
 
 | Message | Cause | Fix |

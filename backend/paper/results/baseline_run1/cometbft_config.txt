@@ -1,0 +1,17 @@
+cometbft-init-1  | I[2026-11-27|06:56:00.699] Generated private validator                  module=main keyFile=/data/node0/config/priv_validator_key.json stateFile=/data/node0/data/priv_validator_state.json
+cometbft-init-1  | I[2026-11-27|06:56:00.704] Generated node key                           module=main path=/data/node0/config/node_key.json
+cometbft-init-1  | I[2026-11-27|06:56:00.705] Generated genesis file                       module=main path=/data/node0/config/genesis.json
+cometbft-init-1  | I[2026-11-27|06:56:00.713] Generated private validator                  module=main keyFile=/data/node1/config/priv_validator_key.json stateFile=/data/node1/data/priv_validator_state.json
+cometbft-init-1  | I[2026-11-27|06:56:00.713] Generated node key                           module=main path=/data/node1/config/node_key.json
+cometbft-init-1  | I[2026-11-27|06:56:00.713] Generated genesis file                       module=main path=/data/node1/config/genesis.json
+cometbft-init-1  | I[2026-11-27|06:56:00.716] Generated private validator                  module=main keyFile=/data/node2/config/priv_validator_key.json stateFile=/data/node2/data/priv_validator_state.json
+cometbft-init-1  | I[2026-11-27|06:56:00.716] Generated node key                           module=main path=/data/node2/config/node_key.json
+cometbft-init-1  | I[2026-11-27|06:56:00.716] Generated genesis file                       module=main path=/data/node2/config/genesis.json
+cometbft-init-1  | I[2026-11-27|06:56:00.719] Generated private validator                  module=main keyFile=/data/node3/config/priv_validator_key.json stateFile=/data/node3/data/priv_validator_state.json
+cometbft-init-1  | I[2026-11-27|06:56:00.719] Generated node key                           module=main path=/data/node3/config/node_key.json
+cometbft-init-1  | I[2026-11-27|06:56:00.719] Generated genesis file                       module=main path=/data/node3/config/genesis.json
+cometbft-init-1  | Successfully initialized 4 node directories
+cometbft-init-1  | max_subscription_clients = 4000
+cometbft-init-1  | addr_book_strict = false
+cometbft-init-1  | size = 100000
+cometbft-init-1  | timeout_commit = "200ms"

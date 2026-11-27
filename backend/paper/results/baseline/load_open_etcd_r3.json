@@ -1,0 +1,20 @@
+{
+  "offered_rate": 100.0,
+  "duration_s": 60.0,
+  "invalid_fraction": 0.0,
+  "legit": {
+    "attempted": 6000,
+    "accepted": 6000,
+    "rejected_or_failed": 0,
+    "status_counts": {
+      "201": 6000
+    },
+    "wall_s": 60.38,
+    "throughput_per_s": 99.4,
+    "p50_ms": 40.7,
+    "p95_ms": 171.1,
+    "p99_ms": 481.7,
+    "max_ms": 914.8,
+    "errors": {}
+  }
+}

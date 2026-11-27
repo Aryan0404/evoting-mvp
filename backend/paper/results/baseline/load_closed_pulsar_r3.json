@@ -1,0 +1,20 @@
+{
+  "votes": 20000,
+  "concurrency": 100,
+  "attempted": 20000,
+  "accepted": 19955,
+  "rejected_or_failed": 45,
+  "status_counts": {
+    "201": 19955,
+    "503": 45
+  },
+  "wall_s": 144.27,
+  "throughput_per_s": 138.3,
+  "p50_ms": 598.5,
+  "p95_ms": 1632.4,
+  "p99_ms": 2238.8,
+  "max_ms": 4780.4,
+  "errors": {
+    "503 Service Unavailable": 45
+  }
+}
