@@ -61,7 +61,7 @@ Published: case 1 (one client, ~9,000 tx) peak 23.01 TPS, worst 12.71 TPS, 0.043
 
 ## 10,000 votes submitted at once (ScalEVote)
 
-Ours: 9,914/10,000 accepted (412 at the first try), all done in 153.8 s (64.5 votes/s); end-to-end latency 87547.1 +/- 40925.8 ms (max 153341.4 ms).
+Ours: 10,000/10,000 accepted (496 at the first try), all done in 163.8 s (61.1 votes/s); end-to-end latency 95900.7 +/- 42967.8 ms (max 162725.8 ms).
 
 Published: up to 10,000 concurrent votes with 10 regional servers; average end-to-end latency under 2,300 ms (+/- 1,612 ms).
 

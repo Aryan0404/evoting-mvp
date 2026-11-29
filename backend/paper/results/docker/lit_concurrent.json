@@ -1,20 +1,24 @@
 {
   "votes": 10000,
   "client_connections": 10000,
-  "accepted": 9914,
-  "failed": 86,
-  "first_attempt_accepted": 412,
-  "retries": 99389,
-  "completion_s": 153.8,
-  "votes_per_s": 64.5,
+  "accepted": 10000,
+  "failed": 0,
+  "first_attempt_accepted": 496,
+  "retries": 99310,
+  "completion_s": 163.8,
+  "votes_per_s": 61.1,
   "latency_incl_retries": {
-    "n": 9914,
-    "mean_ms": 87547.1,
-    "sd_ms": 40925.8,
-    "min_ms": 8717.4,
-    "p50_ms": 91381.9,
-    "p95_ms": 145667.8,
-    "p99_ms": 148433.3,
-    "max_ms": 153341.4
+    "n": 10000,
+    "mean_ms": 95900.7,
+    "sd_ms": 42967.8,
+    "min_ms": 10324.8,
+    "p50_ms": 101543.9,
+    "p95_ms": 156009.1,
+    "p99_ms": 158980.9,
+    "max_ms": 162725.8
+  },
+  "retry_policy": "voter app retries on no reply or 429/502/503/504 for up to 600 s",
+  "final_codes": {
+    "201": 10000
   }
 }
