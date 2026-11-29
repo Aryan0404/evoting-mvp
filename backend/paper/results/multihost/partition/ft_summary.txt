@@ -1,0 +1,39 @@
+Waiting for the replica to catch up ...
+Reading every ballot of this run back from the ledger ...
+
+======================================================================
+  SECTION 5.7 — FAULT TOLERANCE (4 bookies, E=3 / Qw=2 / Qa=2)
+======================================================================
+  t =   -8.2 s   run_started
+  t =   31.8 s   partition_start (vm3 -> vm1 dropped)
+  t =   63.4 s   partition_end
+  ------------------------------------------------------------------
+  Votes attempted                                              12000
+  Accepted (client view)                                       12000
+    of which needed a retry                                     2081
+    of which reply lost, then confirmed                            0
+  Failed after all retries                                         0
+  Accepted by server (ledger seq Δ)                            12000
+  Ballots read back from ledger (node down)                    12402
+  Ballots verified by replica                                  12402
+  LOST VOTES                                                    -402
+  Duplicate ledger entries                                         0
+  Replica == ledger (same ballots)                              True
+  Merkle roots equal (ledger vs replica)                        True
+  Longest pause with no vote accepted                       52.624 s
+  Latency p50/p99 before fault                        37.7 / 73.1 ms
+  Latency p50/p99 first 10 s after fault        54979.2 / 77912.6 ms
+  Latency p50/p99 after recovery                22123.9 / 64165.3 ms
+  Replica downtime                                               — s
+  Replica back in sync after restart                             — s
+  Integrity alerts during faults (false +)                         0
+  PARTITION: application cut off from ledger                  31.6 s
+    votes cast during the outage                                3162
+    eventually accepted (voter app retries)                     3162
+    accepted while quorum was lost                                 0
+    first acceptance after restore                            21.9 s
+    max latency of an outage vote                            92.97 s
+  Liveness rounds LIVE / STALE / DIVERGED                 24 / 0 / 0
+  ------------------------------------------------------------------
+  RESULT: CHECK — see ft_summary.json
+======================================================================

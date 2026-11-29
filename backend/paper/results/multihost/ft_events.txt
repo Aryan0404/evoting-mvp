@@ -1,0 +1,8 @@
+1795944233.139 run_started
+1795944263.164 kill_bookie evoting_bookie2 (SIGKILL on vm1; stays down)
+1795944294.270 kill_replica (SIGKILL on vm4)
+1795944309.399 restart_replica
+1795944336.247 kill_quorum evoting_bookie3 (SIGKILL on vm2; storage now below the ensemble size)
+1795944351.812 restore_quorum evoting_bookie3
+1795944352.497 quorum_registered evoting_bookie3
+1795944430.695 restart_bookie evoting_bookie2

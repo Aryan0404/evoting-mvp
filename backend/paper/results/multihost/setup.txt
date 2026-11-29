@@ -1,0 +1,35 @@
+Machines (private IPs; services as in docker-compose.multihost.yml):
+  vm1 10.160.0.3: 8 vCPU, 31 GB RAM, Intel(R) Xeon(R) CPU @ 2.80GHz, 7.0.0-1018-gcp, docker 29.10.1
+  vm2 10.160.0.2: 8 vCPU, 31 GB RAM, Intel(R) Xeon(R) CPU @ 2.80GHz, 7.0.0-1018-gcp, docker 29.10.1
+  vm3 10.160.0.4: 8 vCPU, 31 GB RAM, Intel(R) Xeon(R) CPU @ 2.80GHz, 7.0.0-1018-gcp, docker 29.10.1
+  vm4 10.160.0.5: 8 vCPU, 31 GB RAM, Intel(R) Xeon(R) CPU @ 2.80GHz, 7.0.0-1018-gcp, docker 29.10.1
+  vm5 10.160.0.6: 8 vCPU, 31 GB RAM, Intel(R) Xeon(R) CPU @ 2.80GHz, 7.0.0-1018-gcp, docker 29.10.1
+
+Round-trip times (ping, 20 packets):
+  vm3 -> vm1: rtt min/avg/max/mdev = 0.145/0.223/1.034/0.186 ms
+  vm1 -> vm2: rtt min/avg/max/mdev = 0.125/0.194/0.810/0.142 ms
+  vm4 -> vm1: rtt min/avg/max/mdev = 0.148/0.241/1.277/0.238 ms
+  vm4 -> vm3: rtt min/avg/max/mdev = 0.147/0.212/0.877/0.153 ms
+  vm5 -> vm1: rtt min/avg/max/mdev = 0.145/0.215/0.971/0.174 ms
+  vm4 -> vm5: rtt min/avg/max/mdev = 0.167/0.243/0.922/0.157 ms
+
+Storage nodes:
+{
+  "bookies" : [ {
+    "bookieId" : "bookie1:3181"
+  }, {
+    "bookieId" : "bookie4:3184"
+  }, {
+    "bookieId" : "bookie3:3183"
+  }, {
+    "bookieId" : "bookie2:3182"
+  } ]
+}
+
+Persistence:
+{
+  "bookkeeperEnsemble" : 3,
+  "bookkeeperWriteQuorum" : 2,
+  "bookkeeperAckQuorum" : 2,
+  "managedLedgerMaxMarkDeleteRate" : 0.0
+}

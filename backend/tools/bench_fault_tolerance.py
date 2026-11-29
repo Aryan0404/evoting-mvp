@@ -135,7 +135,8 @@ async def run(args):
             else:
                 outcome = "failed"
             results[i] = (i, first_send, outcome, len(statuses),
-                          time.time() - first_send, "|".join(map(str, statuses)))
+                          time.time() - first_send, "|".join(map(str, statuses)),
+                          hashlib.sha256(pkgs[i].uti.encode()).hexdigest())
 
         samp = asyncio.create_task(sampler())
         tasks = []
@@ -150,7 +151,7 @@ async def run(args):
 
     with open(os.path.join(args.out_dir, "ft_votes.csv"), "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["idx", "send_epoch", "outcome", "attempts", "latency_s", "statuses"])
+        w.writerow(["idx", "send_epoch", "outcome", "attempts", "latency_s", "statuses", "nullifier"])
         w.writerows(results)
     with open(os.path.join(args.out_dir, "ft_samples.csv"), "w", newline="") as f:
         w = csv.writer(f)
@@ -171,22 +172,24 @@ def read_ledger(run_start: float):
     import pulsar
     client = pulsar.Client(PULSAR_URL, operation_timeout_seconds=30)
     reader = client.create_reader(TOPIC, pulsar.MessageId.earliest)
-    hashes, total_msgs = [], 0
+    hashes, nullifiers, total_msgs = [], [], 0
     t0 = time.time()
     while reader.has_message_available():
         msg = reader.read_next(timeout_millis=10000)
         data = msg.data()
         try:
-            cast = datetime.fromisoformat(json.loads(data)["cast_at"]).timestamp()
+            rec = json.loads(data)
+            cast = datetime.fromisoformat(rec["cast_at"]).timestamp()
         except Exception:
             continue
         if cast >= run_start - 1:
             total_msgs += 1
             hashes.append(hashlib.sha256(data).hexdigest())
+            nullifiers.append(rec.get("nullifier"))
     read_s = time.time() - t0
     reader.close()
     client.close()
-    return hashes, total_msgs, read_s
+    return hashes, nullifiers, total_msgs, read_s
 
 
 def read_replica(run_start: float):
@@ -248,7 +251,8 @@ async def verify(args):
         await asyncio.sleep(1)
 
     print("Reading every ballot of this run back from the ledger ...", flush=True)
-    ledger_hashes, ledger_msgs, read_s = read_ledger(start)
+    ledger_hashes, ledger_nullifiers, ledger_msgs, read_s = read_ledger(start)
+    ledger_tickets = set(ledger_nullifiers)
     replica_hashes = read_replica(start)
     ledger_set, replica_set = set(ledger_hashes), set(replica_hashes)
 
@@ -263,6 +267,12 @@ async def verify(args):
     failed = outcomes.count("failed")
     retried = sum(1 for v in votes if v["outcome"] != "failed" and int(v["attempts"]) > 1)
     reply_lost = outcomes.count("accepted_reply_lost")
+    # Per voter: every vote the client counts as accepted must have a ballot in
+    # the ledger under its ticket hash. (Older runs did not record the hash.)
+    have_null = bool(votes) and "nullifier" in votes[0]
+    told_accepted_not_stored = (sum(1 for v in votes if v["outcome"] != "failed"
+                                    and v["nullifier"] not in ledger_tickets)
+                                if have_null else None)
     lat = [float(v["latency_s"]) for v in votes if v["outcome"] != "failed"]
 
     # A network partition (multi-host run) is analysed like the storage faults:
@@ -352,7 +362,11 @@ async def verify(args):
         "ledger_unique_ballots": len(ledger_set),
         "ledger_read_back_seconds": round(read_s, 2),
         "replica_ballots_this_run": len(replica_set),
-        "lost_votes_server_vs_ledger": server_accepted - len(ledger_set),
+        "ledger_distinct_tickets": len(ledger_tickets),
+        # a ticket's second record: its first append was stored but the reply was lost (Appendix A)
+        "ledger_second_records_same_ticket": len(ledger_set) - len(ledger_tickets),
+        "lost_votes_server_vs_ledger": server_accepted - len(ledger_tickets),
+        "told_accepted_but_not_in_ledger": told_accepted_not_stored,
         "ledger_duplicates": ledger_msgs - len(ledger_set),
         "replica_matches_ledger_exactly": ledger_set == replica_set,
         "merkle_root_ledger": root_ledger,
@@ -373,7 +387,8 @@ async def verify(args):
     with open(os.path.join(args.out_dir, "ft_summary.json"), "w") as f:
         json.dump(summary, f, indent=2)
 
-    ok = (summary["lost_votes_server_vs_ledger"] == 0
+    ok = (summary["lost_votes_server_vs_ledger"] <= 0
+          and (told_accepted_not_stored or 0) == 0
           and summary["replica_matches_ledger_exactly"]
           and summary["merkle_roots_equal"]
           and false_alarms == 0)
@@ -394,9 +409,12 @@ async def verify(args):
         ("  of which reply lost, then confirmed", reply_lost),
         ("Failed after all retries", failed),
         ("Accepted by server (ledger seq Δ)", server_accepted),
-        ("Ballots read back from ledger (node down)", len(ledger_set)),
+        ("Ballots read back from ledger", len(ledger_set)),
+        ("  distinct tickets among them", len(ledger_tickets)),
+        ("  second record of a ticket (lost reply)", summary["ledger_second_records_same_ticket"]),
         ("Ballots verified by replica", len(replica_set)),
-        ("LOST VOTES", summary["lost_votes_server_vs_ledger"]),
+        ("LOST VOTES (receipts without a ballot)", max(0, summary["lost_votes_server_vs_ledger"])),
+        ("Told accepted, no ballot in the ledger", fmt(told_accepted_not_stored)),
         ("Duplicate ledger entries", summary["ledger_duplicates"]),
         ("Replica == ledger (same ballots)", summary["replica_matches_ledger_exactly"]),
         ("Merkle roots equal (ledger vs replica)", summary["merkle_roots_equal"]),
@@ -423,7 +441,7 @@ async def verify(args):
     for k, v in rows:
         print(f"  {k:<44}{str(v):>22}")
     print("  " + "-" * 66)
-    print(f"  RESULT: {'PASS — no vote lost, replica identical' if ok else 'CHECK — see ft_summary.json'}")
+    print(f"  RESULT: {'PASS — no vote lost, every accepted voter has a ballot, replica identical' if ok else 'CHECK — see ft_summary.json'}")
     print("=" * 70)
     await r.aclose()
     sys.exit(0 if ok else 2)

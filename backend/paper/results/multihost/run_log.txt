@@ -1,0 +1,74 @@
+[06:14:25] created .env with fresh random secrets
+[06:14:26] stopping anything left from an earlier run
+[06:14:28] vm1: ZooKeeper and cluster metadata
+[06:14:55] storage nodes: bookie1-2 on vm1, bookie3-4 on vm2; broker on vm1
+[06:15:30] vm3: databases, bulletin board, collectors, ledger writer, primary verifier
+[06:17:23] vm5: second collector machine
+[06:18:51] vm4: forensic replica and load generator
+[06:21:01] setup complete
+[06:21:01] run started: smoke stress load latency scaleout integrity fault partition summary (REPEATS=5)
+[07:51:43] run started: smoke stress load latency scaleout integrity fault partition summary (REPEATS=5)
+[07:51:50] health: evoting_ledger_worker on vm3 was not running; restarting it
+[07:51:51] health: evoting_integrity on vm3 was not running; restarting it
+[07:51:53] health: evoting_replica on vm4 was not running; restarting it
+[07:56:18] → smoke test
+[07:56:51] → ledger capacity by record size (20 s each)
+[07:58:03] → ledger capacity, sustained 60 s
+[07:59:08] ledger capacity done
+[08:00:40] → throughput ceiling, run 1
+[08:04:07] → throughput ceiling, run 2
+[08:07:35] → throughput ceiling, run 3
+[08:11:04] → throughput ceiling, run 4
+[08:14:36] → throughput ceiling, run 5
+[08:16:32] throughput ceiling done (5 runs)
+[08:18:02] → latency at 100 votes/s, run 1
+[08:20:39] → latency at 100 votes/s, run 2
+[08:23:16] → latency at 100 votes/s, run 3
+[08:25:53] → latency at 100 votes/s, run 4
+[08:28:30] → latency at 100 votes/s, run 5
+[08:29:36] latency done (5 runs)
+[08:31:13] → scale-out: 1 collector machine(s), run 1
+[08:34:42] → scale-out: 1 collector machine(s), run 2
+[08:38:10] → scale-out: 1 collector machine(s), run 3
+[08:41:39] → scale-out: 1 collector machine(s), run 4
+[08:45:08] → scale-out: 1 collector machine(s), run 5
+[08:48:36] → scale-out: 2 collector machine(s), run 1
+[08:51:20] → scale-out: 2 collector machine(s), run 2
+[08:54:03] → scale-out: 2 collector machine(s), run 3
+[08:56:46] → scale-out: 2 collector machine(s), run 4
+[08:59:30] → scale-out: 2 collector machine(s), run 5
+[09:00:40] scale-out done
+[09:02:09] → fill ledger (25,000 votes)
+[09:05:25] → live tamper detection (15 trials per size)
+[09:20:27] → liveness: pausing the replica for 30 s
+[09:22:18] → liveness verdicts
+[09:22:18] tamper detection and liveness done
+[09:23:50] → fault tolerance: 100 votes/s for 150 s with faults on schedule
+[09:23:53]    >>> run_started
+[09:24:23]    >>> kill_bookie evoting_bookie2 (SIGKILL on vm1; stays down)
+[09:24:54]    >>> kill_replica (SIGKILL on vm4)
+[09:25:09]    >>> restart_replica
+[09:25:36]    >>> kill_quorum evoting_bookie3 (SIGKILL on vm2; storage now below the ensemble size)
+[09:25:51]    >>> restore_quorum evoting_bookie3
+[09:25:52]    >>> quorum_registered evoting_bookie3
+[09:26:54] → verify every vote (bookie2 still down)
+[09:27:10]    >>> restart_bookie evoting_bookie2
+[09:27:10] fault test done
+[09:28:41] → partition: 100 votes/s for 120 s; vm3 cut off from vm1 for 30 s
+[09:28:44]    >>> run_started
+[09:29:24]    >>> partition_start (vm3 -> vm1 dropped)
+[09:29:56]    >>> partition_end
+[09:31:13] → verify every vote after the partition
+[09:31:28] !! verify every vote after the partition failed (exit 2)
+[09:31:28] !! partition failed; recovering and retrying once
+[09:33:16] → partition: 100 votes/s for 120 s; vm3 cut off from vm1 for 30 s
+[09:33:19]    >>> run_started
+[09:33:59]    >>> partition_start (vm3 -> vm1 dropped)
+[09:34:31]    >>> partition_end
+[09:35:48] → verify every vote after the partition
+[09:36:03] !! verify every vote after the partition failed (exit 2)
+[09:36:03] !! partition failed twice; moving on to the next step
+[09:36:04] partition test done
+[09:36:12] summary written to backend/paper/results/multihost/multihost_summary.txt
+[09:36:12] FINISHED in 104 min; failed steps: partition
+[09:36:13] stopping all VMs in 2 minutes (results stay on vm4's disk). To download: gcloud compute instances start vm4 --zone=YOUR_ZONE

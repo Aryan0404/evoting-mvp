@@ -1,0 +1,3 @@
+
+CLOSED LOOP  20,000 votes @ concurrency 100:  20,000 accepted, 211.6 votes/s, p50 461.3 ms, p95 695.3 ms, p99 819.2 ms  {'201': 20000}
+saved /app/paper/results/multihost/load_closed_m1_r4.json

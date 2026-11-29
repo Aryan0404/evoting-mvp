@@ -1,0 +1,9 @@
+{
+  "tau_s": 15.0,
+  "cycle_s": 5.0,
+  "paused_for_s": 30.066999912261963,
+  "live_before_pause_share": 1.0,
+  "stale_reported_after_pause_s": 16.674999952316284,
+  "live_again_after_resume_s": 0.29200005531311035,
+  "diverged_samples": 0
+}

@@ -36,6 +36,9 @@ BALLOT_TICKET_PREFIX = "ballot_ticket"
 LEDGER_SEQ_KEY = "ledger:seq"
 # ballots per Merkle bundle (paper: n = 10,000, tree depth 14)
 BUNDLE_SIZE = int(os.environ.get("BUNDLE_SIZE", "10000"))   # must match the workers and the replica
+# ticket_pending:{nullifier} -> "1" while a consumed ticket's ledger append is in flight
+PENDING_PREFIX = "ticket_pending"
+PENDING_TTL_SECONDS = 300
 
 
 class TicketInvalidError(Exception):
@@ -73,6 +76,10 @@ def canonical_ballot_bytes(ballot: dict[str, Any]) -> bytes:
     whitespace. The replica reads the same payload and recomputes the same leaf.
     """
     return json.dumps(ballot, sort_keys=True, separators=(",", ":")).encode()
+
+
+def _pending_key(nullifier: str) -> str:
+    return f"{PENDING_PREFIX}:{nullifier}"
 
 
 async def consume_ticket(uti: str) -> bool:
@@ -162,6 +169,11 @@ async def ingest_vote(
     # ── 2. Ticket must exist and be unused ────────────────────────────────
     device_pk = await redis.get(_ticket_key(uti))
     if device_pk is None:
+        if await redis.exists(_pending_key(nullifier)):
+            # An earlier request with this ticket is still waiting for its
+            # ledger append: the outcome is not known yet, so ask the client
+            # to retry later instead of reporting the ticket as used.
+            raise LedgerUnavailableError()
         raise TicketInvalidError()
 
     # ── 3. Ballot-validity zero-knowledge proof ───────────────────────────
@@ -192,6 +204,7 @@ async def ingest_vote(
     # ── 5. Atomic commit: consume the ticket exactly once ─────────────────
     if not await consume_ticket(uti):
         raise TicketInvalidError()       # a concurrent duplicate won the ticket
+    await redis.set(_pending_key(nullifier), "1", ex=PENDING_TTL_SECONDS)
 
     ballot_id = uuid.uuid4()
     cast_at = datetime.now(tz=timezone.utc)
@@ -209,10 +222,16 @@ async def ingest_vote(
 
     try:
         message_id = await pulsar_client.publish_ballot(payload, partition_key=ballot_hash)
-    except Exception as exc:
-        logger.error("Ledger append failed for ballot %s: %s", ballot_id, exc)
+    except BaseException as exc:
+        # Any exit without a confirmed append, including a request cancelled
+        # because the client disconnected, re-issues the ticket.
+        logger.error("Ledger append failed for ballot %s: %r", ballot_id, exc)
         await redis.set(_ticket_key(uti), device_pk, ex=settings.uti_ttl_seconds)
-        raise LedgerUnavailableError() from exc
+        await redis.delete(_pending_key(nullifier))
+        if isinstance(exc, Exception):
+            raise LedgerUnavailableError() from exc
+        raise
+    await redis.delete(_pending_key(nullifier))
 
     # ── 6. Sequence number + inclusion index (post-append) ────────────────
     sequence_no = await redis.incr(LEDGER_SEQ_KEY)

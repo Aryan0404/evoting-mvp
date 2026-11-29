@@ -44,6 +44,7 @@ ALL="smoke stress load latency scaleout integrity fault partition summary"
 STEPS="${*:-$ALL}"
 mkdir -p "$OUT"
 FAILED=""
+exec </dev/null   # never read the terminal (docker compose exec hung on it inside tmux)
 
 now() { python3 -c 'import time; print(f"{time.time():.3f}")'; }
 log() { echo "[$(date +%H:%M:%S)] $*" | tee -a "$OUT/run_log.txt"; }
@@ -54,23 +55,24 @@ ip_of() { case "$1" in vm1) echo "$VM1_IP" ;; vm2) echo "$VM2_IP" ;; vm3) echo "
 on() {   # on <vm> <shell command>   (runs in the repository directory of that machine)
   local h="$1"; shift
   if [ "$h" = vm4 ]; then bash -c "$*"
-  else ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 "$SSH_USER@$(ip_of "$h")" "cd $REPO_DIR && $*"
+  else ssh -n -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$SSH_USER@$(ip_of "$h")" "cd $REPO_DIR && $*"
   fi
 }
 dc() { local h="$1"; shift; on "$h" "docker compose $F $*"; }     # dc <vm> <compose args>
-be() { docker compose $F exec -T loadgen "$@"; }                      # benchmark tools, on vm4
-be_lb() { docker compose $F exec -T -e LOADTEST_URL=http://lb:8080 loadgen "$@"; }   # through the load balancer
+pa() { on vm1 "timeout -k 10 120 docker exec evoting_pulsar bin/pulsar-admin $*"; }   # Pulsar admin, time-limited
+be() { docker exec evoting_loadgen "$@"; }                      # benchmark tools, on vm4
+be_lb() { docker exec -e LOADTEST_URL=http://lb:8080 evoting_loadgen "$@"; }   # through the load balancer
 
 run_step() {  # run_step <name> <output file> <command...>; returns the command's exit code
   local name="$1" file="$2"; shift 2
   local cmd=("$@")
   # shellcheck disable=SC2206
   case "$1" in
-    be)    cmd=(docker compose $F exec -T loadgen "${@:2}") ;;
-    be_lb) cmd=(docker compose $F exec -T -e LOADTEST_URL=http://lb:8080 loadgen "${@:2}") ;;
+    be)    cmd=(docker exec evoting_loadgen "${@:2}") ;;
+    be_lb) cmd=(docker exec -e LOADTEST_URL=http://lb:8080 evoting_loadgen "${@:2}") ;;
   esac
   log "→ $name"
-  timeout "$STEP_TIMEOUT" "${cmd[@]}" 2>&1 | quiet | tee "$OUT/$file"
+  timeout -k 30 "$STEP_TIMEOUT" "${cmd[@]}" 2>&1 | quiet | tee "$OUT/$file"
   local rc=${PIPESTATUS[0]}
   if [ "$rc" -eq 124 ]; then log "!! $name timed out after $STEP_TIMEOUT s"
   elif [ "$rc" -ne 0 ]; then log "!! $name failed (exit $rc)"; fi
@@ -88,10 +90,10 @@ wait_for() {  # wait_for <description> <timeout_s> <command...>
   echo " — TIMED OUT"; return 1
 }
 
-broker_ok()  { curl -sf "http://$VM1_IP:8080/admin/v2/brokers/health"; }
-backend_ok() { curl -sf "http://$VM3_IP:8000/docs"; }
-backend2_ok() { [ -z "$VM5_IP" ] || curl -sf "http://$VM5_IP:8000/docs"; }
-bookies_up() { [ "$(curl -sf "http://$VM1_IP:8080/admin/v2/bookies/all" | grep -o '"bookie[1-4]:318[1-4]"' | sort -u | wc -l)" -eq "$1" ]; }
+broker_ok()  { curl -sf -m 10 "http://$VM1_IP:8080/admin/v2/brokers/health"; }
+backend_ok() { curl -sf -m 10 "http://$VM3_IP:8000/docs"; }
+backend2_ok() { [ -z "$VM5_IP" ] || curl -sf -m 10 "http://$VM5_IP:8000/docs"; }
+bookies_up() { [ "$(curl -sf -m 10 "http://$VM1_IP:8080/admin/v2/bookies/all" | grep -o '"bookie[1-4]:318[1-4]"' | sort -u | wc -l)" -eq "$1" ]; }
 host_of()    { case "$1" in evoting_bookie1|evoting_bookie2) echo vm1 ;; evoting_bookie3|evoting_bookie4) echo vm2 ;; *) echo vm4 ;; esac; }
 port_of()    { echo "318${1#evoting_bookie}"; }
 
@@ -135,9 +137,9 @@ setup() {
   dc vm1 up -d --no-deps pulsar || exit 1
   wait_for "broker" 300 broker_ok || exit 1
   wait_for "all 4 storage nodes" 180 bookies_up 4 || exit 1
-  dc vm1 exec -T pulsar bin/pulsar-admin namespaces set-persistence public/default \
+  pa namespaces set-persistence public/default \
     --bookkeeper-ensemble 3 --bookkeeper-write-quorum 2 --bookkeeper-ack-quorum 2 --ml-mark-delete-max-rate 0
-  dc vm1 exec -T pulsar bin/pulsar-admin namespaces set-retention public/default --size -1 --time -1
+  pa namespaces set-retention public/default --size -1 --time -1
 
   log "vm3: databases, bulletin board, collectors, ledger writer, primary verifier"
   dc vm3 up -d --build --no-deps postgres redis bulletin || exit 1
@@ -167,8 +169,8 @@ setup() {
       set -- $pair
       echo "  $1 -> $2: $(on "$1" "ping -q -c 20 -i 0.2 $(ip_of "$2") | tail -1")"
     done
-    echo; echo "Storage nodes:"; dc vm1 exec -T pulsar bin/pulsar-admin bookies list-bookies
-    echo; echo "Persistence:"; dc vm1 exec -T pulsar bin/pulsar-admin namespaces get-persistence public/default
+    echo; echo "Storage nodes:"; pa bookies list-bookies
+    echo; echo "Persistence:"; pa namespaces get-persistence public/default
   } > "$OUT/setup.txt" 2>&1
   cat "$OUT/setup.txt"
   log "setup complete"
@@ -185,11 +187,11 @@ reset_state() {
   on vm3 "docker stop evoting_ledger_worker evoting_integrity" >/dev/null 2>&1
   docker stop evoting_replica >/dev/null 2>&1
   for sub in ledger-worker forensic-replica; do
-    dc vm1 exec -T pulsar bin/pulsar-admin topics skip-all persistent://public/default/ballots -s "$sub" >/dev/null 2>&1 || true
+    pa topics skip-all persistent://public/default/ballots -s "$sub" >/dev/null 2>&1 || true
   done
-  dc vm1 exec -T pulsar bin/pulsar-admin topics skip-all persistent://public/default/diode-primary -s forensic-replica-diode >/dev/null 2>&1 || true
-  timeout 300 docker compose $F exec -T loadgen python -m tools.reset_state || { log "reset failed"; return 1; }
-  timeout 300 docker compose $F exec -T loadgen python -m tools.election_setup --reuse || { log "key ceremony failed"; return 1; }
+  pa topics skip-all persistent://public/default/diode-primary -s forensic-replica-diode >/dev/null 2>&1 || true
+  timeout -k 30 300 docker exec evoting_loadgen python -m tools.reset_state || { log "reset failed"; return 1; }
+  timeout -k 30 300 docker exec evoting_loadgen python -m tools.election_setup --reuse || { log "key ceremony failed"; return 1; }
   on vm3 "docker start evoting_ledger_worker evoting_integrity" >/dev/null
   docker start evoting_replica >/dev/null
   on vm3 "docker restart evoting_backend" >/dev/null
@@ -254,7 +256,7 @@ cpu_stop() {   # cpu_stop <tag>: collect the samples and add one line per machin
 
 second_victim() {  # a live member of the current ledger's ensemble, other than $1
   local dead="$1" lid
-  lid=$(dc vm1 exec -T pulsar bin/pulsar-admin topics stats-internal persistent://public/default/ballots 2>/dev/null \
+  lid=$(pa topics stats-internal persistent://public/default/ballots 2>/dev/null \
         | grep -o '"ledgerId" : [0-9]*' | grep -o '[0-9]*$' | tail -1)
   on vm2 "docker exec evoting_bookie3 bin/bookkeeper shell ledgermetadata -ledgerid $lid" 2>/dev/null | grep -o 'ensembles={[^}]*}' | \
     python3 -c '
@@ -369,7 +371,7 @@ step_integrity() {
     be python -m tools.bench_integrity tamper --sizes 1 10 100 1000 --trials "$TAMPER_TRIALS" || return 1
   rm -f "$OUT/integrity_events.txt"
   log "→ liveness: pausing the replica for 30 s"
-  timeout 300 docker compose $F exec -T loadgen python -m tools.bench_integrity monitor --seconds 110 > "$OUT/integrity_monitor.txt" 2>&1 &
+  timeout -k 30 300 docker exec evoting_loadgen python -m tools.bench_integrity monitor --seconds 110 > "$OUT/integrity_monitor.txt" 2>&1 &
   local MON=$!
   sleep 25; echo "$(now) pause_replica" >> "$OUT/integrity_events.txt"; docker pause evoting_replica >/dev/null
   sleep 30; echo "$(now) resume_replica" >> "$OUT/integrity_events.txt"; docker unpause evoting_replica >/dev/null
@@ -383,7 +385,7 @@ step_fault() {
   rm -f "$OUT"/ft_*
   ev() { echo "$(now) $*" >> "$OUT/ft_events.txt"; log "   >>> $*"; }
   log "→ fault tolerance: 100 votes/s for 150 s with faults on schedule"
-  timeout 600 docker compose $F exec -T loadgen python -m tools.bench_fault_tolerance --run --rate 100 --duration 150 \
+  timeout -k 30 600 docker exec evoting_loadgen python -m tools.bench_fault_tolerance --run --rate 100 --duration 150 \
     --out-dir /app/paper/results/multihost > "$OUT/ft_run.txt" 2>&1 &
   local RUN=$!
   sleep 3;  ev run_started
@@ -395,7 +397,7 @@ step_fault() {
   sleep 15; ev "restore_quorum $Q"; on "$QH" "docker start $Q" >/dev/null
   local QB T0 BACK=0; QB="${Q#evoting_}:$(port_of "$Q")"; T0=$(date +%s)
   while [ $(( $(date +%s) - T0 )) -lt 120 ]; do
-    if curl -sf "http://$VM1_IP:8080/admin/v2/bookies/all" | grep -q "\"$QB\""; then BACK=1; break; fi
+    if curl -sf -m 10 "http://$VM1_IP:8080/admin/v2/bookies/all" | grep -q "\"$QB\""; then BACK=1; break; fi
     [ "$(on "$QH" "docker inspect -f '{{.State.Running}}' $Q" 2>/dev/null)" = "true" ] || on "$QH" "docker start $Q" >/dev/null
     sleep 1
   done
@@ -416,7 +418,7 @@ step_partition() {  # vm3 (collectors, primary verifier) loses its path to vm1 f
   pev() { echo "$(now) $*" >> "$P/ft_events.txt"; log "   >>> $*"; }
   unblock() { on vm3 "sudo -n iptables -D DOCKER-USER -d $VM1_IP -j DROP" >/dev/null 2>&1; }
   log "→ partition: 100 votes/s for 120 s; vm3 cut off from vm1 for 30 s"
-  timeout 600 docker compose $F exec -T loadgen python -m tools.bench_fault_tolerance --run --rate 100 --duration 120 \
+  timeout -k 30 600 docker exec evoting_loadgen python -m tools.bench_fault_tolerance --run --rate 100 --duration 120 \
     --out-dir /app/paper/results/multihost/partition > "$P/ft_run.txt" 2>&1 &
   local RUN=$!
   trap unblock EXIT

@@ -1,0 +1,70 @@
+  m=    1 trial 1: detected in 3.16s, located 1/1 (exact: True), 27 comparisons, lockdown: True, PASS again after restore: True
+  m=    1 trial 2: detected in 3.80s, located 1/1 (exact: True), 29 comparisons, lockdown: True, PASS again after restore: True
+  m=    1 trial 3: detected in 3.70s, located 1/1 (exact: True), 29 comparisons, lockdown: True, PASS again after restore: True
+  m=    1 trial 4: detected in 3.86s, located 1/1 (exact: True), 29 comparisons, lockdown: True, PASS again after restore: True
+  m=    1 trial 5: detected in 3.86s, located 1/1 (exact: True), 27 comparisons, lockdown: True, PASS again after restore: True
+  m=    1 trial 6: detected in 3.85s, located 1/1 (exact: True), 29 comparisons, lockdown: True, PASS again after restore: True
+  m=    1 trial 7: detected in 3.90s, located 1/1 (exact: True), 29 comparisons, lockdown: True, PASS again after restore: True
+  m=    1 trial 8: detected in 3.84s, located 1/1 (exact: True), 29 comparisons, lockdown: True, PASS again after restore: True
+  m=    1 trial 9: detected in 3.84s, located 1/1 (exact: True), 29 comparisons, lockdown: True, PASS again after restore: True
+  m=    1 trial 10: detected in 3.88s, located 1/1 (exact: True), 29 comparisons, lockdown: True, PASS again after restore: True
+  m=    1 trial 11: detected in 3.87s, located 1/1 (exact: True), 27 comparisons, lockdown: True, PASS again after restore: True
+  m=    1 trial 12: detected in 3.82s, located 1/1 (exact: True), 27 comparisons, lockdown: True, PASS again after restore: True
+  m=    1 trial 13: detected in 3.86s, located 1/1 (exact: True), 27 comparisons, lockdown: True, PASS again after restore: True
+  m=    1 trial 14: detected in 3.86s, located 1/1 (exact: True), 29 comparisons, lockdown: True, PASS again after restore: True
+  m=    1 trial 15: detected in 3.90s, located 1/1 (exact: True), 27 comparisons, lockdown: True, PASS again after restore: True
+  m=   10 trial 1: detected in 3.86s, located 10/10 (exact: True), 237 comparisons, lockdown: True, PASS again after restore: True
+  m=   10 trial 2: detected in 3.83s, located 10/10 (exact: True), 237 comparisons, lockdown: True, PASS again after restore: True
+  m=   10 trial 3: detected in 3.90s, located 10/10 (exact: True), 229 comparisons, lockdown: True, PASS again after restore: True
+  m=   10 trial 4: detected in 3.82s, located 10/10 (exact: True), 235 comparisons, lockdown: True, PASS again after restore: True
+  m=   10 trial 5: detected in 3.82s, located 10/10 (exact: True), 230 comparisons, lockdown: True, PASS again after restore: True
+  m=   10 trial 6: detected in 3.78s, located 10/10 (exact: True), 243 comparisons, lockdown: True, PASS again after restore: True
+  m=   10 trial 7: detected in 3.88s, located 10/10 (exact: True), 212 comparisons, lockdown: True, PASS again after restore: True
+  m=   10 trial 8: detected in 3.84s, located 10/10 (exact: True), 239 comparisons, lockdown: True, PASS again after restore: True
+  m=   10 trial 9: detected in 3.85s, located 10/10 (exact: True), 227 comparisons, lockdown: True, PASS again after restore: True
+  m=   10 trial 10: detected in 3.86s, located 10/10 (exact: True), 229 comparisons, lockdown: True, PASS again after restore: True
+  m=   10 trial 11: detected in 3.83s, located 10/10 (exact: True), 233 comparisons, lockdown: True, PASS again after restore: True
+  m=   10 trial 12: detected in 3.78s, located 10/10 (exact: True), 228 comparisons, lockdown: True, PASS again after restore: True
+  m=   10 trial 13: detected in 3.86s, located 10/10 (exact: True), 219 comparisons, lockdown: True, PASS again after restore: True
+  m=   10 trial 14: detected in 3.88s, located 10/10 (exact: True), 231 comparisons, lockdown: True, PASS again after restore: True
+  m=   10 trial 15: detected in 3.85s, located 10/10 (exact: True), 227 comparisons, lockdown: True, PASS again after restore: True
+  m=  100 trial 1: detected in 3.82s, located 100/100 (exact: True), 1643 comparisons, lockdown: True, PASS again after restore: True
+  m=  100 trial 2: detected in 3.75s, located 100/100 (exact: True), 1645 comparisons, lockdown: True, PASS again after restore: True
+  m=  100 trial 3: detected in 3.73s, located 100/100 (exact: True), 1673 comparisons, lockdown: True, PASS again after restore: True
+  m=  100 trial 4: detected in 3.77s, located 100/100 (exact: True), 1635 comparisons, lockdown: True, PASS again after restore: True
+  m=  100 trial 5: detected in 3.75s, located 100/100 (exact: True), 1679 comparisons, lockdown: True, PASS again after restore: True
+  m=  100 trial 6: detected in 3.73s, located 100/100 (exact: True), 1617 comparisons, lockdown: True, PASS again after restore: True
+  m=  100 trial 7: detected in 3.76s, located 100/100 (exact: True), 1625 comparisons, lockdown: True, PASS again after restore: True
+  m=  100 trial 8: detected in 3.76s, located 100/100 (exact: True), 1633 comparisons, lockdown: True, PASS again after restore: True
+  m=  100 trial 9: detected in 3.59s, located 100/100 (exact: True), 1641 comparisons, lockdown: True, PASS again after restore: True
+  m=  100 trial 10: detected in 3.68s, located 100/100 (exact: True), 1641 comparisons, lockdown: True, PASS again after restore: True
+  m=  100 trial 11: detected in 3.81s, located 100/100 (exact: True), 1653 comparisons, lockdown: True, PASS again after restore: True
+  m=  100 trial 12: detected in 3.70s, located 100/100 (exact: True), 1669 comparisons, lockdown: True, PASS again after restore: True
+  m=  100 trial 13: detected in 3.92s, located 100/100 (exact: True), 1629 comparisons, lockdown: True, PASS again after restore: True
+  m=  100 trial 14: detected in 3.65s, located 100/100 (exact: True), 1605 comparisons, lockdown: True, PASS again after restore: True
+  m=  100 trial 15: detected in 3.73s, located 100/100 (exact: True), 1623 comparisons, lockdown: True, PASS again after restore: True
+  m= 1000 trial 1: detected in 3.34s, located 1000/1000 (exact: True), 9779 comparisons, lockdown: True, PASS again after restore: True
+  m= 1000 trial 2: detected in 3.26s, located 1000/1000 (exact: True), 9659 comparisons, lockdown: True, PASS again after restore: True
+  m= 1000 trial 3: detected in 3.21s, located 1000/1000 (exact: True), 9833 comparisons, lockdown: True, PASS again after restore: True
+  m= 1000 trial 4: detected in 3.25s, located 1000/1000 (exact: True), 9727 comparisons, lockdown: True, PASS again after restore: True
+  m= 1000 trial 5: detected in 3.32s, located 1000/1000 (exact: True), 9831 comparisons, lockdown: True, PASS again after restore: True
+  m= 1000 trial 6: detected in 3.51s, located 1000/1000 (exact: True), 9765 comparisons, lockdown: True, PASS again after restore: True
+  m= 1000 trial 7: detected in 3.31s, located 1000/1000 (exact: True), 9731 comparisons, lockdown: True, PASS again after restore: True
+  m= 1000 trial 8: detected in 3.05s, located 1000/1000 (exact: True), 9715 comparisons, lockdown: True, PASS again after restore: True
+  m= 1000 trial 9: detected in 3.33s, located 1000/1000 (exact: True), 9729 comparisons, lockdown: True, PASS again after restore: True
+  m= 1000 trial 10: detected in 3.31s, located 1000/1000 (exact: True), 9711 comparisons, lockdown: True, PASS again after restore: True
+  m= 1000 trial 11: detected in 3.53s, located 1000/1000 (exact: True), 9783 comparisons, lockdown: True, PASS again after restore: True
+  m= 1000 trial 12: detected in 3.27s, located 1000/1000 (exact: True), 9641 comparisons, lockdown: True, PASS again after restore: True
+  m= 1000 trial 13: detected in 3.31s, located 1000/1000 (exact: True), 9705 comparisons, lockdown: True, PASS again after restore: True
+  m= 1000 trial 14: detected in 3.25s, located 1000/1000 (exact: True), 9761 comparisons, lockdown: True, PASS again after restore: True
+  m= 1000 trial 15: detected in 3.47s, located 1000/1000 (exact: True), 9735 comparisons, lockdown: True, PASS again after restore: True
+
+====================================================================================================
+  SECTION 5.5 — LIVE TAMPER DETECTION  (insider edits the primary ledger; 25,000 ballots, bundles of 10000)
+====================================================================================================
+   Tampered  Detected   Latency mean ± SD (s)    Min–max (s)  Located exactly  Lockdown  Comparisons
+          1     15/15             3.80 ± 0.18      3.16–3.90            15/15     15/15           28
+         10     15/15             3.84 ± 0.03      3.78–3.90            15/15     15/15          230
+        100     15/15             3.74 ± 0.08      3.59–3.92            15/15     15/15         1641
+       1000     15/15             3.31 ± 0.12      3.05–3.53            15/15     15/15         9740
+====================================================================================================

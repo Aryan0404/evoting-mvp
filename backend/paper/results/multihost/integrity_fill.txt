@@ -1,0 +1,2 @@
+Filled ledger: 25,000/25,000 votes accepted at 149.9/s
+Replica and primary agree on all 25,000 ballots (PASS) after 6.3s

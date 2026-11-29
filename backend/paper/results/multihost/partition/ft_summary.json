@@ -1,0 +1,66 @@
+{
+  "votes_attempted": 12000,
+  "accepted_client_view": 12000,
+  "accepted_after_retry": 2081,
+  "accepted_reply_lost": 0,
+  "failed_after_all_retries": 0,
+  "server_accepted_ledger_seq_delta": 12000,
+  "ledger_messages_read_back": 12402,
+  "ledger_unique_ballots": 12402,
+  "ledger_read_back_seconds": 15.04,
+  "replica_ballots_this_run": 12402,
+  "lost_votes_server_vs_ledger": -402,
+  "ledger_duplicates": 0,
+  "replica_matches_ledger_exactly": true,
+  "merkle_root_ledger": "15d41025545f57b1126fe77fb7c410cdf0caad1c39f13e16700b16fdaa5cdea0",
+  "merkle_root_replica": "15d41025545f57b1126fe77fb7c410cdf0caad1c39f13e16700b16fdaa5cdea0",
+  "merkle_roots_equal": true,
+  "longest_gap_without_acceptance_s": 52.624,
+  "latency_p50_p99_ms_before_fault": [
+    37.7,
+    73.1
+  ],
+  "latency_p50_p99_ms_first_10s_after_fault": [
+    54979.2,
+    77912.6
+  ],
+  "latency_p50_p99_ms_after_recovery": [
+    22123.9,
+    64165.3
+  ],
+  "max_latency_ms": 92965.7,
+  "replica_downtime_s": null,
+  "replica_catch_up_s_after_restart": null,
+  "events": [
+    {
+      "t_rel_s": -8.24,
+      "event": "run_started"
+    },
+    {
+      "t_rel_s": 31.79,
+      "event": "partition_start (vm3 -> vm1 dropped)"
+    },
+    {
+      "t_rel_s": 63.4,
+      "event": "partition_end"
+    }
+  ],
+  "quorum_loss": {
+    "outage_s": 31.6,
+    "votes_cast_during_outage": 3162,
+    "eventually_accepted": 3162,
+    "needed_retry": 1804,
+    "accepted_while_quorum_lost": 0,
+    "max_latency_s": 92.97,
+    "p50_latency_s": 48.87,
+    "first_acceptance_after_restore_s": 21.9
+  },
+  "integrity_alerts_during_faults": 0,
+  "liveness_rounds": {
+    "LIVE": 24,
+    "STALE": 0,
+    "DIVERGED": 0,
+    "PENDING": 0,
+    "UNKNOWN": 0
+  }
+}
