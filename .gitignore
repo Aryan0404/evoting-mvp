@@ -156,3 +156,6 @@ temp/
 # Windows-specific files
 *.bat text eol=crlf
 *.cmd text eol=crlf
+# multi-host run (local files)
+multihost.env
+multihost_lb.conf

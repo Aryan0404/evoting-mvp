@@ -1,0 +1,147 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  Multi-host deployment on four Linux machines. Used only by ./run_multihost.sh,
+#  on top of docker-compose.yml and docker-compose.cluster.yml:
+#
+#    vm1  ledger A     zookeeper, pulsar-init, pulsar (broker), bookie1, bookie2
+#    vm2  ledger B     bookie3, bookie4
+#    vm3  application  postgres, redis, bulletin, backend (collectors),
+#                      ledger-worker, integrity (primary verifier)
+#    vm4  replica      replica, loadgen (load generator and benchmark tools),
+#                      lb (spreads votes over the collector machines, scale-out step)
+#    vm5  application B   backend only: a second collector machine (optional)
+#
+#  Every machine starts only its own services (`up --no-deps`). Service names
+#  are mapped to the machines' private IP addresses with extra_hosts, so a
+#  container reaches a service on another machine through that machine's
+#  published port. Every service therefore listens on a distinct, published
+#  port: the four bookies on 3181-3184 and the bulletin board on 6380.
+#  VM1_IP..VM5_IP come from multihost.env (VM5_IP is optional).
+# ─────────────────────────────────────────────────────────────────────────────
+
+x-hosts: &hosts
+  extra_hosts:
+    - "zookeeper:${VM1_IP:?set VM1_IP in multihost.env}"
+    - "pulsar:${VM1_IP}"
+    - "bookie1:${VM1_IP}"
+    - "bookie2:${VM1_IP}"
+    - "bookie3:${VM2_IP:?set VM2_IP in multihost.env}"
+    - "bookie4:${VM2_IP}"
+    - "postgres:${VM3_IP:?set VM3_IP in multihost.env}"
+    - "redis:${VM3_IP}"
+    - "bulletin:${VM3_IP}"
+    - "backend:${VM3_IP}"
+
+services:
+
+  # ── vm1 ──────────────────────────────────────────────────────────────────
+  zookeeper:
+    <<: *hosts
+    ports: ["2181:2181"]
+
+  pulsar-init:
+    <<: *hosts
+
+  bookie1:
+    <<: *hosts
+    environment: {bookiePort: "3181"}
+    ports: ["3181:3181"]
+
+  bookie2:
+    <<: *hosts
+    environment: {bookiePort: "3182"}
+    ports: ["3182:3182"]
+
+  pulsar:
+    <<: *hosts
+
+  # ── vm2 ──────────────────────────────────────────────────────────────────
+  bookie3:
+    <<: *hosts
+    environment: {bookiePort: "3183"}
+    ports: ["3183:3183"]
+
+  bookie4:
+    <<: *hosts
+    environment: {bookiePort: "3184"}
+    ports: ["3184:3184"]
+
+  # ── vm3 ──────────────────────────────────────────────────────────────────
+  postgres:
+    <<: *hosts
+
+  redis:
+    <<: *hosts
+
+  bulletin:
+    <<: *hosts
+    command: redis-server --port 6380 --maxmemory 512mb --maxmemory-policy noeviction --appendonly yes
+    ports: !override ["6380:6380"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "-p", "6380", "ping"]
+
+  backend:
+    <<: *hosts
+    environment: {BULLETIN_URL: "redis://bulletin:6380/0"}
+
+  ledger-worker:
+    <<: *hosts
+
+  integrity:
+    <<: *hosts
+    environment: {BULLETIN_URL: "redis://bulletin:6380/0"}
+
+  # ── vm4 ──────────────────────────────────────────────────────────────────
+  # On its own machine, the replica needs a route to the broker (vm1) and the
+  # bulletin board (vm3), so the "diode" network is not internal here. The
+  # replica runs on its own machine; the one-way diode itself stays emulated.
+  replica:
+    <<: *hosts
+    environment: {BULLETIN_URL: "redis://bulletin:6380/0"}
+
+  loadgen:
+    <<: *hosts
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: evoting_loadgen
+    command: sleep infinity
+    volumes:
+      - ./backend:/app
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/evoting
+      REDIS_URL: redis://redis:6379/0
+      BULLETIN_URL: redis://bulletin:6380/0
+      PULSAR_URL: pulsar://pulsar:6650
+      PULSAR_ADMIN_URL: http://pulsar:8080
+      LOADTEST_URL: http://backend:8000
+      SECRET_KEY: ${SECRET_KEY}
+      JWT_ALGORITHM: HS256
+      JWT_EXPIRY_MINUTES: 60
+      BUNDLE_SIZE: "10000"
+      INTEGRITY_INTERVAL: "5"
+      LIVENESS_TAU: "15"
+      RESULTS_DIR: /app/paper/results/multihost
+    restart: "no"
+
+  # Round-robin over the collector machines for the scale-out step. The script
+  # writes multihost_lb.conf (one or two upstream servers) and reloads nginx.
+  # A refused vote (503 "retry later") is passed back to the client, never
+  # re-sent to the other machine.
+  lb:
+    image: nginx:1.27-alpine
+    container_name: evoting_lb
+    volumes:
+      - ./multihost_lb.conf:/etc/nginx/nginx.conf:ro
+    restart: "no"
+
+# Cloud networks often carry packets of at most 1460 bytes (Google Cloud's
+# default), while Docker bridges assume 1500; matching the bridges avoids
+# stalled connections between machines. 1460 is safe on any cloud network.
+networks:
+  default:
+    driver_opts:
+      com.docker.network.driver.mtu: "${DOCKER_MTU:-1460}"
+  diode:
+    internal: false
+    driver_opts:
+      com.docker.network.driver.mtu: "${DOCKER_MTU:-1460}"

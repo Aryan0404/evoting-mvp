@@ -116,6 +116,27 @@ When finished, free the machine with `docker compose -f docker-compose.yml -f do
 * **Public bulletin board** (`bulletin`): election key, commitments, replica verdicts, alerts. Read via `/api/v1/audit/board`, `/audit/liveness`, `/audit/alerts`.
 * **Admission control**: each collector process accepts at most `LIMIT_CONCURRENCY` (default 64) concurrent requests and answers the rest with an immediate 503, before the ticket is touched, so overload is shed instead of building an unbounded queue.
 
+## Multi-host run (four or five machines)
+
+The same experiments can run with the ledger, the application and the replica on separate Linux machines (`docker-compose.multihost.yml`, `run_multihost.sh`):
+
+| Machine | Services | Size used |
+|---|---|---|
+| vm1 | ZooKeeper, broker, storage nodes 1–2 | 4 vCPU, 16 GB, 64 GB disk |
+| vm2 | storage nodes 3–4 | 4 vCPU, 16 GB, 64 GB disk |
+| vm3 | collectors, PostgreSQL, Redis, bulletin board, ledger writer, primary verifier | 8 vCPU, 32 GB, 32 GB disk |
+| vm4 | forensic replica, load generator, load balancer; runs the script | 8 vCPU, 32 GB, 32 GB disk |
+| vm5 (optional) | a second collector machine, for the scale-out step | 8 vCPU, 32 GB, 32 GB disk |
+
+1. Ubuntu 24.04 on all machines, in one network that allows all traffic between them. On each: install Docker (`curl -fsSL https://get.docker.com | sudo sh && sudo usermod -aG docker $USER`, then log in again) and clone this repository into `~/evoting-mvp`, on the same commit.
+2. On vm4: create an SSH key (`ssh-keygen -t ed25519 -N '' -f ~/.ssh/id_ed25519`) and add `~/.ssh/id_ed25519.pub` to `~/.ssh/authorized_keys` on the other machines.
+3. On vm4: `cp multihost.env.example multihost.env` and fill in the private IP addresses (leave `VM5_IP` empty without a fifth machine).
+4. On vm4, inside `tmux`: `./run_multihost.sh check`, then `./run_multihost.sh setup`, then `./run_multihost.sh` (about two hours; `REPEATS=3` shortens it). Results: `backend/paper/results/multihost/`, with everything in `multihost_summary.txt`.
+
+Unattended: `./run_multihost.sh all` runs the setup and then every step. Before each step all services are checked and restarted if needed; a failed or hung step is retried once; `./run_multihost.sh status` shows progress. With `NTFY_TOPIC` set in `multihost.env`, progress messages go to the ntfy phone app, and with `AUTO_STOP=1` (default) all VMs power off when the run ends, keeping the results on vm4's disk.
+
+Steps: smoke test, ledger capacity, throughput ceiling and latency (`REPEATS` runs each, default 5), scale-out from one to two collector machines behind a load balancer, 60-trial tamper detection and the liveness pause, the fault test, and a 30 s network partition between vm3 and vm1. The partition step needs passwordless `sudo` on vm3 (the default on cloud images).
+
 ## Mobile app (`mobile/`, Expo / React Native)
 
 The phone does all voter-side cryptography itself, in TypeScript (`mobile/src/crypto/`), byte-compatible with the Python verifier:

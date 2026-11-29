@@ -9,7 +9,7 @@ operator:
   • board        — total votes + the current Merkle roots published by the
                    air-gapped replica (the tamper-proof fingerprints)
 
-  • liveness     — Algorithm 5 verifier: compares the primary's commitment C
+  • liveness     — Algorithm 4 verifier: compares the primary's commitment C
                    with the replica's C' for each nonce round
   • alerts       — integrity alerts raised by the replica (with the ledger
                    positions it localised)
@@ -150,7 +150,7 @@ async def get_board() -> dict[str, Any]:
 
 
 def classify_round(r: dict, now: float, tau: float = LIVENESS_TAU) -> str:
-    """Algorithm 5, lines 6–13, for one nonce round."""
+    """Algorithm 4, lines 6–13, for one nonce round."""
     if not r or "C" not in r:
         return "UNKNOWN"
     if "Cp" in r:

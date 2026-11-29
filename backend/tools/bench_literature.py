@@ -377,15 +377,17 @@ def load_threshold_key():
 
 def count_votes(payloads, k):
     """Counting: homomorphic tally of every stored ballot (one core), then
-    decryption of the k totals by 3 of the 5 trustees."""
+    decryption of the k totals by 3 of the 5 trustees. `payloads` are in ledger
+    order; only the first record per ticket hash H(T) is counted."""
     from gmpy2 import mpz
     from app.services import ballot_proof as bp
     from app.services import threshold_paillier as tp
+    from app.services.tally_service import first_record_per_ticket
     key = load_threshold_key()
     t0 = time.perf_counter()
+    records, duplicates = first_record_per_ticket(payloads)
     T = [mpz(1)] * k
-    for raw in payloads:
-        rec = json.loads(raw)
+    for rec in records:
         cts, _ = bp.decode(rec["ciphertext"], rec["zkp_proof"])
         for i in range(k):
             T[i] = T[i] * cts[i] % key.n2
@@ -394,8 +396,8 @@ def count_votes(payloads, k):
     t1 = time.perf_counter()
     totals = tp.decrypt_totals(key, T, trustees)
     t_dec = time.perf_counter() - t1
-    return {"ballots": len(payloads), "tally_s": round(t_tally, 3), "decrypt_s": round(t_dec, 3),
-            "count_s": round(t_tally + t_dec, 3)}, totals
+    return {"ballots": len(records), "duplicates_skipped": duplicates, "tally_s": round(t_tally, 3),
+            "decrypt_s": round(t_dec, 3), "count_s": round(t_tally + t_dec, 3)}, totals
 
 
 # ═════════════════════════════════════════════════════════════════════════════

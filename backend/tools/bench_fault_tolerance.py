@@ -265,7 +265,9 @@ async def verify(args):
     reply_lost = outcomes.count("accepted_reply_lost")
     lat = [float(v["latency_s"]) for v in votes if v["outcome"] != "failed"]
 
-    kill_b = ev.get("kill_bookie")
+    # A network partition (multi-host run) is analysed like the storage faults:
+    # its start is "the fault", and its duration is the outage window.
+    kill_b = ev.get("kill_bookie") or ev.get("partition_start")
     kill_r = ev.get("kill_replica")
     rest_r = ev.get("restart_replica")
 
@@ -315,8 +317,8 @@ async def verify(args):
                         round(p50 * 1000, 1) if p50 is not None else "",
                         round(p99 * 1000, 1) if p99 is not None else ""])
 
-    kill_q = ev.get("kill_quorum")
-    rest_q = ev.get("restore_quorum")
+    kill_q = ev.get("kill_quorum") or ev.get("partition_start")
+    rest_q = ev.get("restore_quorum") or ev.get("partition_end")
     quorum = None
     if kill_q and rest_q:
         in_out = [v for v in votes if kill_q <= float(v["send_epoch"]) < rest_q]
@@ -408,7 +410,8 @@ async def verify(args):
     ]
     if quorum:
         rows += [
-            ("QUORUM LOSS: storage below ensemble for", f"{quorum['outage_s']} s"),
+            ("PARTITION: application cut off from ledger" if ev.get("partition_start")
+             else "QUORUM LOSS: storage below ensemble for", f"{quorum['outage_s']} s"),
             ("  votes cast during the outage", quorum["votes_cast_during_outage"]),
             ("  eventually accepted (voter app retries)", quorum["eventually_accepted"]),
             ("  accepted while quorum was lost", quorum["accepted_while_quorum_lost"]),

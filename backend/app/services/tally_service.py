@@ -1,6 +1,6 @@
 # backend/app/services/tally_service.py
 """
-Algorithm 6 — Homomorphic Vote Tallying (real Paillier).
+Algorithm 5 — Homomorphic Vote Tallying (real Paillier).
 ────────────────────────────────────────────────────────
 
 Votes are counted WITHOUT ever being decrypted individually. Paillier is an
@@ -21,9 +21,10 @@ measurements instead of calibrated guesses.
 
 from __future__ import annotations
 
+import json
 import time
 from dataclasses import dataclass
-from typing import List, Sequence
+from typing import Iterable, List, Sequence, Tuple, Union
 
 from phe import paillier
 
@@ -75,6 +76,37 @@ def decrypt_totals(
 ) -> List[int]:
     """Decrypt only the final per-candidate totals (not individual ballots)."""
     return [priv.decrypt(c) for c in encrypted_totals]
+
+
+def first_record_per_ticket(
+    records: Iterable[Union[str, bytes, dict]],
+) -> Tuple[List[dict], int]:
+    """
+    Counting rule: count only the FIRST stored record for each ticket hash H(T)
+    (the record's "nullifier"), in ledger order.
+
+    Why: if a ledger append is stored but its acknowledgement is lost, the
+    ingestion layer restores the ticket and the voter's retry stores a second
+    record carrying the same H(T) (paper, Appendix A, "Lost acknowledgements").
+    Every record carries H(T), so the duplicate is visible to anyone; with this
+    rule each ticket is counted at most once.
+
+    `records` must be in ledger order (vote_ledger ORDER BY seq). Returns the
+    records to count and the number of later duplicates that were skipped.
+    """
+    seen: set = set()
+    kept: List[dict] = []
+    skipped = 0
+    for raw in records:
+        rec = json.loads(raw) if isinstance(raw, (str, bytes)) else raw
+        h = rec.get("nullifier")
+        if h is not None:
+            if h in seen:
+                skipped += 1
+                continue
+            seen.add(h)
+        kept.append(rec)
+    return kept, skipped
 
 
 def run_tally_benchmark(

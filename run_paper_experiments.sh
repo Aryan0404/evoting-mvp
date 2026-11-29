@@ -295,7 +295,7 @@ fi
 if has integrity; then
   reset_state
   run_step "5.5 fill ledger (25,000 votes)" integrity_fill.txt be python -m tools.bench_integrity fill --votes 25000 --rate 150
-  run_step "5.5 live tamper detection" integrity_tamper.txt be python -m tools.bench_integrity tamper --sizes 1 10 100 1000 --trials 5
+  run_step "5.5 live tamper detection" integrity_tamper.txt be python -m tools.bench_integrity tamper --sizes 1 10 100 1000 --trials "${TAMPER_TRIALS:-5}"
   rm -f "$OUT/integrity_events.txt"
   log "→ 5.5 liveness: pausing the replica for 30 s"
   be python -m tools.bench_integrity monitor --seconds 110 > "$OUT/integrity_monitor.txt" 2>&1 &

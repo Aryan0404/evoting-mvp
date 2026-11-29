@@ -23,7 +23,7 @@ def pg_dsn(url: str) -> str:
 
 
 def bundle_roots(leaves: List[bytes], bundle_size: int = BUNDLE_SIZE) -> List[dict]:
-    """Split leaves into bundles of `bundle_size`; Merkle root of each (Algorithm 2)."""
+    """Split leaves into bundles of `bundle_size`; Merkle root of each (Section 4.5.2)."""
     out = []
     for b, start in enumerate(range(0, len(leaves), bundle_size)):
         chunk = leaves[start:start + bundle_size]
@@ -41,7 +41,7 @@ def state_commitment(leaves: List[bytes], bundle_size: int = BUNDLE_SIZE) -> str
 
 
 def nonce_commitment(state_hex: str, nonce_hex: str) -> str:
-    """C = H(S ∥ N)  (Algorithm 5)."""
+    """C = H(S ∥ N)  (Algorithm 4)."""
     return hashlib.sha256(bytes.fromhex(state_hex) + bytes.fromhex(nonce_hex)).hexdigest()
 
 

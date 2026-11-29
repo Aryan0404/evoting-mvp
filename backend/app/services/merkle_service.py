@@ -1,7 +1,7 @@
 # backend/app/services/merkle_service.py
 """
-Algorithm 2 — Merkle Bundle Construction
-Algorithm 4 — Tamper Localization via Merkle Bisection
+Merkle Bundle Construction (Section 4.5.2)
+Algorithm 3 — Tamper Localization via Merkle Bisection
 ──────────────────────────────────────────────────────
 
 Ballots are grouped into bundles of n = 10,000 leaves. Each bundle is hashed
@@ -128,12 +128,12 @@ def build_bundle_root(ballot_hashes_hex: List[str]) -> str:
     return MerkleTree(leaves).root_hex()
 
 
-# ── Algorithm 4 — Tamper Localization via Merkle Bisection ─────────────────
+# ── Algorithm 3 — Tamper Localization via Merkle Bisection ─────────────────
 
 
 def bisect_trees(primary: "MerkleTree", replica: "MerkleTree") -> Tuple[List[int], int]:
     """
-    Algorithm 4 on two already-built trees of the same bundle size.
+    Algorithm 3 on two already-built trees of the same bundle size.
 
     Starts at the roots and descends only into children whose stored hashes
     differ, exactly as in the paper: no hashing is redone, so each tampered

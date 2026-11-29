@@ -8,13 +8,13 @@ Every cycle (default 5 s):
   1. Re-hashes every ballot straight from the primary vote ledger
      (PostgreSQL computes SHA-256 over each stored payload), so any change an
      insider makes to a stored ballot changes the leaves and the roots.
-  2. Builds the Merkle root of every bundle of n ballots (Algorithm 2).
+  2. Builds the Merkle root of every bundle of n ballots (Section 4.5.2).
   3. Samples a fresh nonce N, computes the state commitment S over all
-     bundles and C = H(S ∥ N) (Algorithm 5).
+     bundles and C = H(S ∥ N) (Algorithm 4).
   4. Sends {bundle roots, N, number of ballots covered} to the air-gapped
      replica over the one-way diode stream. Leaf hashes are included for any
      bundle whose root changed since the previous cycle, so the replica can
-     localise a divergence by bisection (Algorithm 4) without ever asking.
+     localise a divergence by bisection (Algorithm 3) without ever asking.
   5. Publishes (N, C) and its bundle roots on the public bulletin board.
 
 Nothing ever flows back from the replica to this service.

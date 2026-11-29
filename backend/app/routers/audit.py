@@ -66,7 +66,7 @@ async def bulletin_board():
 
 @router.get(
     "/audit/liveness",
-    summary="Replica liveness (nonce-bound protocol, Algorithm 5)",
+    summary="Replica liveness (nonce-bound protocol, Algorithm 4)",
     description="LIVE when the replica's commitment C' matches the primary's C for the "
                 "latest decided nonce round, STALE when C' is missing after τ seconds, "
                 "DIVERGED when C' differs.",

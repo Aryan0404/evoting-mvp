@@ -11,12 +11,12 @@ Inputs (one-way only, the data-diode side):
     of bundles that changed, and a fresh liveness nonce N.
 
 Every time primary roots arrive (and at least every cycle):
-  Algorithm 3  recompute this replica's root for every bundle over exactly the
+  Algorithm 2  recompute this replica's root for every bundle over exactly the
                ballots the primary covered, and compare.
-  Algorithm 4  on a mismatch, descend both Merkle trees to the altered leaves,
+  Algorithm 3  on a mismatch, descend both Merkle trees to the altered leaves,
                map them to ledger positions, and raise the forensic alert
                (which places the collectors in lockdown).
-  Algorithm 5  for each nonce N covering `upto` ballots, compute
+  Algorithm 4  for each nonce N covering `upto` ballots, compute
                C' = H(S' ∥ N) over this replica's first `upto` ballots and
                publish C' — any observer compares it with the primary's C.
 
@@ -105,7 +105,7 @@ class Replica:
             del self.primary[b]
         self.nonces.append((msg["round"], msg["N"], msg["upto"]))
 
-    # ── Algorithm 5 ────────────────────────────────────────────────────────
+    # ── Algorithm 4 ────────────────────────────────────────────────────────
     def answer_nonces(self, leaves):
         keep = []
         for rnd, N, upto in self.nonces:

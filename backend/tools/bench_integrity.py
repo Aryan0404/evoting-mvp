@@ -19,7 +19,7 @@ Sections 5.5 / 5.10 — live tamper detection, localisation and liveness.
             then restores the original ballots, clears the alert and waits for
             the replica to report PASS again (no residual false alarm).
 
-  monitor   sample the liveness verdict (Algorithm 5) and replica status every
+  monitor   sample the liveness verdict (Algorithm 4) and replica status every
             0.25 s for S seconds into a CSV; the driving script pauses and
             resumes the replica and records the times in ft-style events.
 
@@ -137,8 +137,17 @@ async def tamper(args):
 
                 p = probes[probe_i]
                 probe_i += 1
-                resp = await client.post("/api/v1/vote/cast", json=p.body())
-                lockdown = resp.status_code == 503 and "FORENSIC_LOCKDOWN" in resp.text
+                # A slow reply must not end the whole experiment: retry the
+                # probe, and record the lockdown as unknown if it never answers.
+                lockdown = None
+                for attempt in range(3):
+                    try:
+                        resp = await client.post("/api/v1/vote/cast", json=p.body(), timeout=90.0)
+                        lockdown = resp.status_code == 503 and "FORENSIC_LOCKDOWN" in resp.text
+                        break
+                    except httpx.HTTPError as exc:
+                        print(f"    probe vote, attempt {attempt + 1}: no reply ({type(exc).__name__})", flush=True)
+                        await asyncio.sleep(5)
 
                 await conn.executemany("UPDATE vote_ledger SET payload = $1 WHERE seq = $2",
                                        [(orig[s], s) for s in seqs])
@@ -158,8 +167,14 @@ async def tamper(args):
                 print(f"  m={m:>5} trial {trial+1}: detected in {t_detect:.2f}s, located {len(located)}/{m} "
                       f"(exact: {located == seqs}), {comps} comparisons, lockdown: {lockdown}, "
                       f"PASS again after restore: {cleared is not None}" if t_detect is not None
-                      else f"  m={m:>5} trial {trial+1}: NOT DETECTED within 60 s")
+                      else f"  m={m:>5} trial {trial+1}: NOT DETECTED within 60 s", flush=True)
+                save_tamper(args, n_rows, rows, final=False)   # partial results survive a crash
 
+    save_tamper(args, n_rows, rows, final=True)
+    await conn.close()
+
+
+def save_tamper(args, n_rows, rows, final):
     summary = []
     for m in args.sizes:
         rs = [r for r in rows if r["tampered"] == m]
@@ -169,12 +184,15 @@ async def tamper(args):
                         "detect_sd_s": statistics.stdev(ds) if len(ds) > 1 else 0,
                         "detect_min_s": min(ds) if ds else None, "detect_max_s": max(ds) if ds else None,
                         "located_exact": sum(r["located_exact"] for r in rs),
-                        "lockdown_enforced": sum(r["lockdown_enforced"] for r in rs),
-                        "mean_comparisons": statistics.mean(r["bisection_comparisons"] for r in rs),
+                        "lockdown_enforced": sum(1 for r in rs if r["lockdown_enforced"] is True),
+                        "lockdown_unknown": sum(1 for r in rs if r["lockdown_enforced"] is None),
+                        "mean_comparisons": statistics.mean(r["bisection_comparisons"] for r in rs) if rs else 0,
                         "false_alarms_after_restore": sum(r["false_alarm_after_restore"] for r in rs)})
     os.makedirs(OUT_DIR, exist_ok=True)
     with open(os.path.join(OUT_DIR, "integrity_tamper.json"), "w") as f:
-        json.dump({"ledger_ballots": n_rows, "rows": rows, "summary": summary}, f, indent=2)
+        json.dump({"ledger_ballots": n_rows, "complete": final, "rows": rows, "summary": summary}, f, indent=2)
+    if not final:
+        return
     print("\n" + "=" * 100)
     print(f"  SECTION 5.5 — LIVE TAMPER DETECTION  (insider edits the primary ledger; {n_rows:,} ballots, "
           f"bundles of {os.environ.get('BUNDLE_SIZE', '10000')})")
@@ -189,7 +207,6 @@ async def tamper(args):
         lck = f"{s['lockdown_enforced']}/{s['trials']}"
         print(f"  {s['tampered']:>9} {det:>9} {lat:>23} {rng:>14} {loc:>16} {lck:>9} {s['mean_comparisons']:>12.0f}")
     print("=" * 100)
-    await conn.close()
 
 
 async def monitor(args):
@@ -236,7 +253,7 @@ def analyse_liveness(args):
     with open(os.path.join(OUT_DIR, "integrity_liveness.json"), "w") as f:
         json.dump(out, f, indent=2)
     print("\n" + "=" * 72)
-    print("  SECTION 5.5 — NONCE-BOUND LIVENESS (Algorithm 5)")
+    print("  SECTION 5.5 — NONCE-BOUND LIVENESS (Algorithm 4)")
     print("=" * 72)
     print(f"  cycle {out['cycle_s']:.0f} s, timeout τ = {out['tau_s']:.0f} s, replica paused for {out['paused_for_s']:.1f} s")
     print(f"  LIVE before the pause                : {out['live_before_pause_share']:.0%} of samples" if out['live_before_pause_share'] is not None else "")

@@ -141,7 +141,7 @@ def bench_merkle(bundle_size: int = 10_000, bisect_bundle: int = 5_000) -> dict:
     ok = all(verify_inclusion(h, pr, root) for h, pr in proofs)
     t_verify = (time.perf_counter() - t0) / len(proofs)
 
-    # Algorithm 4 on a bundle of `bisect_bundle` votes (manuscript Table 10)
+    # Algorithm 3 on a bundle of `bisect_bundle` votes (manuscript Table 10)
     base = [hashlib.sha256(f"b-{i}".encode()).digest() for i in range(bisect_bundle)]
     tb = MerkleTree(base)
     loc = {}

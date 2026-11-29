@@ -1,6 +1,6 @@
 # backend/app/services/threshold_paillier.py
 """
-Threshold Paillier decryption — t of K trustees (Algorithm 6, lines 10–13).
+Threshold Paillier decryption — t of K trustees (Algorithm 5, lines 10–13).
 ───────────────────────────────────────────────────────────────────────────────
 
 Shoup-style threshold Paillier (Fouque–Poupard–Stern, FC 2000):
