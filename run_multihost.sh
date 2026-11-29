@@ -19,6 +19,8 @@
 #  (AUTO_STOP=1, the default; results stay on vm4's disk).
 #
 #  Steps: smoke stress load latency scaleout integrity fault partition summary
+#  Scale-out uses vm3 plus every extra collector machine set in multihost.env
+#  (VM5_IP, VM6_IP, VM7_IP): 1, 2, ... N machines, 20,000 votes per machine.
 #  REPEATS (default 5) runs of each ceiling, latency and scale-out measurement.
 #  CPU use of every machine is recorded during the capacity, ceiling and
 #  scale-out runs (cpu_summary.txt).
@@ -30,9 +32,17 @@ cd "$(dirname "$0")" || exit 1
 # shellcheck disable=SC1091
 source multihost.env
 : "${VM1_IP:?}" "${VM2_IP:?}" "${VM3_IP:?}" "${VM4_IP:?}" "${SSH_USER:?}"
-VM5_IP="${VM5_IP:-}"                            # optional second collector machine
+VM5_IP="${VM5_IP:-}"                            # optional extra collector machines (scale-out step)
+VM6_IP="${VM6_IP:-}"
+VM7_IP="${VM7_IP:-}"
 HOSTS="vm1 vm2 vm3 vm4"; REMOTE="vm1 vm2 vm3"
-[ -n "$VM5_IP" ] && { HOSTS="$HOSTS vm5"; REMOTE="$REMOTE vm5"; }
+EXTRA=""                                        # extra collector machines, in order
+for h in vm5 vm6 vm7; do
+  eval "ip=\${$(echo "$h" | tr a-z A-Z)_IP}"
+  [ -n "$ip" ] && { EXTRA="$EXTRA $h"; HOSTS="$HOSTS $h"; REMOTE="$REMOTE $h"; }
+done
+EXTRA="${EXTRA# }"
+NCOLL=$(( 1 + $(echo $EXTRA | wc -w) ))          # collector machines: vm3 plus the extras
 REPEATS="${REPEATS:-5}"
 STEP_TIMEOUT="${STEP_TIMEOUT:-3600}"            # seconds before a hung measurement is stopped
 NTFY_TOPIC="${NTFY_TOPIC:-}"                    # optional: push messages to the ntfy phone app
@@ -51,7 +61,7 @@ log() { echo "[$(date +%H:%M:%S)] $*" | tee -a "$OUT/run_log.txt"; }
 has() { case " $STEPS " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 quiet() { grep --line-buffered -v -E '^[0-9-]+ [0-9:.]+ (INFO|WARN) |ClientConnection|ConnectionPool|HandlerBase|ProducerImpl|ConsumerImpl|BinaryProtoLookup|ClientImpl'; }
 
-ip_of() { case "$1" in vm1) echo "$VM1_IP" ;; vm2) echo "$VM2_IP" ;; vm3) echo "$VM3_IP" ;; vm4) echo "$VM4_IP" ;; vm5) echo "$VM5_IP" ;; esac; }
+ip_of() { case "$1" in vm1) echo "$VM1_IP" ;; vm2) echo "$VM2_IP" ;; vm3) echo "$VM3_IP" ;; vm4) echo "$VM4_IP" ;; vm5) echo "$VM5_IP" ;; vm6) echo "$VM6_IP" ;; vm7) echo "$VM7_IP" ;; esac; }
 on() {   # on <vm> <shell command>   (runs in the repository directory of that machine)
   local h="$1"; shift
   if [ "$h" = vm4 ]; then bash -c "$*"
@@ -92,7 +102,8 @@ wait_for() {  # wait_for <description> <timeout_s> <command...>
 
 broker_ok()  { curl -sf -m 10 "http://$VM1_IP:8080/admin/v2/brokers/health"; }
 backend_ok() { curl -sf -m 10 "http://$VM3_IP:8000/docs"; }
-backend2_ok() { [ -z "$VM5_IP" ] || curl -sf -m 10 "http://$VM5_IP:8000/docs"; }
+collector_ok() { curl -sf -m 10 "http://$(ip_of "$1"):8000/docs"; }
+backend2_ok() { local h; for h in $EXTRA; do collector_ok "$h" || return 1; done; }   # every extra collector machine
 bookies_up() { [ "$(curl -sf -m 10 "http://$VM1_IP:8080/admin/v2/bookies/all" | grep -o '"bookie[1-4]:318[1-4]"' | sort -u | wc -l)" -eq "$1" ]; }
 host_of()    { case "$1" in evoting_bookie1|evoting_bookie2) echo vm1 ;; evoting_bookie3|evoting_bookie4) echo vm2 ;; *) echo vm4 ;; esac; }
 port_of()    { echo "318${1#evoting_bookie}"; }
@@ -147,15 +158,15 @@ setup() {
   dc vm3 up -d --build --no-deps backend ledger-worker integrity || exit 1
   wait_for "collectors on vm3" 300 backend_ok || exit 1
 
-  if [ -n "$VM5_IP" ]; then
-    log "vm5: second collector machine"
-    dc vm5 up -d --build --no-deps backend || exit 1
-    wait_for "collectors on vm5" 300 backend2_ok || exit 1
-  fi
+  for h in $EXTRA; do
+    log "$h: extra collector machine"
+    dc "$h" up -d --build --no-deps backend || exit 1
+    wait_for "collectors on $h" 300 collector_ok "$h" || exit 1
+  done
 
   log "vm4: forensic replica and load generator"
   docker compose $F up -d --build --no-deps replica loadgen || exit 1
-  [ -n "$VM5_IP" ] && lb_config 1
+  [ -n "$EXTRA" ] && lb_config 1
 
   {
     echo "Machines (private IPs; services as in docker-compose.multihost.yml):"
@@ -163,7 +174,7 @@ setup() {
       echo "  $h $(ip_of "$h"): $(on "$h" "echo \$(nproc) vCPU, \$(free -g | awk '/Mem:/{print \$2}') GB RAM, \$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs), \$(uname -r), docker \$(docker version --format '{{.Server.Version}}')")"
     done
     echo; echo "Round-trip times (ping, 20 packets):"
-    PAIRS="vm3 vm1|vm1 vm2|vm4 vm1|vm4 vm3"; [ -n "$VM5_IP" ] && PAIRS="$PAIRS|vm5 vm1|vm4 vm5"
+    PAIRS="vm3 vm1|vm1 vm2|vm4 vm1|vm4 vm3"; for h in $EXTRA; do PAIRS="$PAIRS|$h vm1|vm4 $h"; done
     IFS='|' read -ra PL <<< "$PAIRS"
     for pair in "${PL[@]}"; do
       set -- $pair
@@ -181,9 +192,9 @@ reset_state() {
   # plain docker commands by container name: compose would also try to start
   # dependencies that live on other machines
   on vm3 "docker restart evoting_backend" >/dev/null
-  [ -n "$VM5_IP" ] && on vm5 "docker restart evoting_backend" >/dev/null
+  for h in $EXTRA; do on "$h" "docker restart evoting_backend" >/dev/null; done
   wait_for "collectors (drained)" 180 backend_ok || return 1
-  wait_for "collectors on vm5 (drained)" 180 backend2_ok || return 1
+  wait_for "extra collector machines (drained)" 180 backend2_ok || return 1
   on vm3 "docker stop evoting_ledger_worker evoting_integrity" >/dev/null 2>&1
   docker stop evoting_replica >/dev/null 2>&1
   for sub in ledger-worker forensic-replica; do
@@ -195,16 +206,19 @@ reset_state() {
   on vm3 "docker start evoting_ledger_worker evoting_integrity" >/dev/null
   docker start evoting_replica >/dev/null
   on vm3 "docker restart evoting_backend" >/dev/null
-  [ -n "$VM5_IP" ] && on vm5 "docker restart evoting_backend" >/dev/null
+  for h in $EXTRA; do on "$h" "docker restart evoting_backend" >/dev/null; done
   wait_for "collectors" 180 backend_ok || return 1
-  wait_for "collectors on vm5" 180 backend2_ok || return 1
+  wait_for "extra collector machines" 180 backend2_ok || return 1
   sleep 8
 }
 
-lb_config() {  # lb_config <1|2>: collector machines behind the load balancer on vm4
-  local servers="    server $VM3_IP:8000 max_fails=0;"
-  [ "$1" = 2 ] && servers="$servers
-    server $VM5_IP:8000 max_fails=0;"
+lb_config() {  # lb_config <N>: the first N collector machines (vm3, then the extras) behind the load balancer on vm4
+  local servers="    server $VM3_IP:8000 max_fails=0;" h i=1
+  for h in $EXTRA; do
+    [ "$i" -lt "$1" ] || break
+    servers="$servers
+    server $(ip_of "$h"):8000 max_fails=0;"; i=$((i + 1))
+  done
   cat > multihost_lb.conf <<LBCONF
 worker_processes auto;
 events { worker_connections 8192; }
@@ -280,8 +294,8 @@ expected() {  # containers that must be running on a machine between steps
     vm1) echo "evoting_zookeeper evoting_bookie1 evoting_bookie2 evoting_pulsar" ;;
     vm2) echo "evoting_bookie3 evoting_bookie4" ;;
     vm3) echo "evoting_postgres evoting_redis evoting_bulletin evoting_backend evoting_ledger_worker evoting_integrity" ;;
-    vm4) if [ -n "$VM5_IP" ]; then echo "evoting_replica evoting_loadgen evoting_lb"; else echo "evoting_replica evoting_loadgen"; fi ;;
-    vm5) echo "evoting_backend" ;;
+    vm4) if [ -n "$EXTRA" ]; then echo "evoting_replica evoting_loadgen evoting_lb"; else echo "evoting_replica evoting_loadgen"; fi ;;
+    vm5|vm6|vm7) echo "evoting_backend" ;;
   esac
 }
 
@@ -302,7 +316,7 @@ ensure_healthy() {  # bring every service back to a clean running state before a
   wait_for "broker" 300 broker_ok || { notify "health: broker not answering"; return 1; }
   wait_for "all 4 storage nodes" 180 bookies_up 4 || { notify "health: not all 4 storage nodes registered"; return 1; }
   wait_for "collectors" 180 backend_ok || { notify "health: collectors on vm3 not answering"; return 1; }
-  wait_for "collectors on vm5" 180 backend2_ok || { notify "health: collectors on vm5 not answering"; return 1; }
+  wait_for "extra collector machines" 180 backend2_ok || { notify "health: an extra collector machine is not answering"; return 1; }
   [ "$bad" = 1 ] && sleep 10
   return 0
 }
@@ -359,7 +373,7 @@ step_scale() {  # step_scale <machines> <run>: same closed-loop ceiling through 
   lb_config "$1"
   cpu_start "scale_m${1}_r$2"
   run_step "scale-out: $1 collector machine(s), run $2" "scaleout_m${1}_r$2.txt" \
-    be_lb python -m tools.bench_load closed --votes 20000 --concurrency $((100 * $1)) --tag "m${1}_r$2" || rc=1
+    be_lb python -m tools.bench_load closed --votes $((20000 * $1)) --concurrency $((100 * $1)) --tag "m${1}_r$2" || rc=1
   cpu_stop "scale_m${1}_r$2"
   return $rc
 }
@@ -466,10 +480,13 @@ main() {
     notify "latency done ($REPEATS runs)"
   fi
   if has scaleout; then
-    if [ -z "$VM5_IP" ]; then
-      notify "!! scale-out step needs VM5_IP in multihost.env; skipped"; FAILED="$FAILED scaleout(no-vm5)"
+    if [ -z "$EXTRA" ]; then
+      notify "!! scale-out step needs VM5_IP (and optionally VM6_IP, VM7_IP) in multihost.env; skipped"; FAILED="$FAILED scaleout(no-extra-machines)"
     else
-      for N in 1 2; do for r in $(seq "$REPEATS"); do attempt "scale_m${N}_r$r" step_scale "$N" "$r"; done; done
+      for N in $(seq "$NCOLL"); do
+        for r in $(seq "$REPEATS"); do attempt "scale_m${N}_r$r" step_scale "$N" "$r"; done
+        notify "scale-out with $N collector machine(s) done"
+      done
       notify "scale-out done"
     fi
   fi

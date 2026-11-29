@@ -126,11 +126,11 @@ The same experiments can run with the ledger, the application and the replica on
 | vm2 | storage nodes 3–4 | 4 vCPU, 16 GB, 64 GB disk |
 | vm3 | collectors, PostgreSQL, Redis, bulletin board, ledger writer, primary verifier | 8 vCPU, 32 GB, 32 GB disk |
 | vm4 | forensic replica, load generator, load balancer; runs the script | 8 vCPU, 32 GB, 32 GB disk |
-| vm5 (optional) | a second collector machine, for the scale-out step | 8 vCPU, 32 GB, 32 GB disk |
+| vm5–vm7 (optional) | extra collector machines, for the scale-out step (1 to 4 collector machines) | 8 vCPU, 32 GB, 32 GB disk |
 
 1. Ubuntu 24.04 on all machines, in one network that allows all traffic between them. On each: install Docker (`curl -fsSL https://get.docker.com | sudo sh && sudo usermod -aG docker $USER`, then log in again) and clone this repository into `~/evoting-mvp`, on the same commit.
 2. On vm4: create an SSH key (`ssh-keygen -t ed25519 -N '' -f ~/.ssh/id_ed25519`) and add `~/.ssh/id_ed25519.pub` to `~/.ssh/authorized_keys` on the other machines.
-3. On vm4: `cp multihost.env.example multihost.env` and fill in the private IP addresses (leave `VM5_IP` empty without a fifth machine).
+3. On vm4: `cp multihost.env.example multihost.env` and fill in the private IP addresses (leave `VM5_IP`–`VM7_IP` empty for machines you do not use).
 4. On vm4, inside `tmux`: `./run_multihost.sh check`, then `./run_multihost.sh setup`, then `./run_multihost.sh` (about two hours; `REPEATS=3` shortens it). Results: `backend/paper/results/multihost/`, with everything in `multihost_summary.txt`.
 
 Unattended: `./run_multihost.sh all` runs the setup and then every step. Before each step all services are checked and restarted if needed; a failed or hung step is retried once; `./run_multihost.sh status` shows progress. With `NTFY_TOPIC` set in `multihost.env`, progress messages go to the ntfy phone app, and with `AUTO_STOP=1` (default) all VMs power off when the run ends, keeping the results on vm4's disk.
