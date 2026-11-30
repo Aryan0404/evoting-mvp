@@ -1,0 +1,4 @@
+
+CLOSED LOOP  80,000 votes @ concurrency 400:  79,968 accepted, 704.2 votes/s, p50 99.7 ms, p95 2292.2 ms, p99 2747.8 ms  {'201': 79968, '502': 1, '503': 31}
+  failures by reason: {'503 Service Unavailable': 31, '502 <html>\r\n<head><title>502 Bad Gateway</ti': 1}
+saved /app/paper/results/multihost/load_closed_m4_r1.json

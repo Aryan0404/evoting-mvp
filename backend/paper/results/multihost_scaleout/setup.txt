@@ -1,0 +1,41 @@
+Machines (private IPs; services as in docker-compose.multihost.yml):
+  vm1 10.160.0.7: 8 vCPU, 31 GB RAM, Intel(R) Xeon(R) CPU @ 2.80GHz, 7.0.0-1018-gcp, docker 29.10.1
+  vm2 10.160.0.8: 8 vCPU, 31 GB RAM, Intel(R) Xeon(R) CPU @ 2.80GHz, 7.0.0-1018-gcp, docker 29.10.1
+  vm3 10.160.0.9: 8 vCPU, 31 GB RAM, Intel(R) Xeon(R) CPU @ 2.80GHz, 7.0.0-1018-gcp, docker 29.10.1
+  vm4 10.160.0.10: 8 vCPU, 31 GB RAM, Intel(R) Xeon(R) CPU @ 2.80GHz, 7.0.0-1018-gcp, docker 29.10.1
+  vm5 10.160.0.15: 8 vCPU, 31 GB RAM, Intel(R) Xeon(R) CPU @ 2.80GHz, 7.0.0-1018-gcp, docker 29.10.1
+  vm6 10.160.0.11: 8 vCPU, 31 GB RAM, Intel(R) Xeon(R) CPU @ 2.80GHz, 7.0.0-1018-gcp, docker 29.10.1
+  vm7 10.160.0.14: 8 vCPU, 31 GB RAM, Intel(R) Xeon(R) CPU @ 2.80GHz, 7.0.0-1018-gcp, docker 29.10.1
+
+Round-trip times (ping, 20 packets):
+  vm3 -> vm1: rtt min/avg/max/mdev = 0.150/0.221/0.846/0.144 ms
+  vm1 -> vm2: rtt min/avg/max/mdev = 0.139/0.203/0.969/0.176 ms
+  vm4 -> vm1: rtt min/avg/max/mdev = 0.117/0.187/0.726/0.124 ms
+  vm4 -> vm3: rtt min/avg/max/mdev = 0.163/0.219/0.780/0.129 ms
+  vm5 -> vm1: rtt min/avg/max/mdev = 0.163/0.221/1.015/0.182 ms
+  vm4 -> vm5: rtt min/avg/max/mdev = 0.152/0.203/0.690/0.113 ms
+  vm6 -> vm1: rtt min/avg/max/mdev = 0.142/0.205/0.963/0.174 ms
+  vm4 -> vm6: rtt min/avg/max/mdev = 0.164/0.208/0.783/0.132 ms
+  vm7 -> vm1: rtt min/avg/max/mdev = 0.148/0.221/1.020/0.184 ms
+  vm4 -> vm7: rtt min/avg/max/mdev = 0.166/0.222/0.764/0.125 ms
+
+Storage nodes:
+{
+  "bookies" : [ {
+    "bookieId" : "bookie1:3181"
+  }, {
+    "bookieId" : "bookie4:3184"
+  }, {
+    "bookieId" : "bookie3:3183"
+  }, {
+    "bookieId" : "bookie2:3182"
+  } ]
+}
+
+Persistence:
+{
+  "bookkeeperEnsemble" : 3,
+  "bookkeeperWriteQuorum" : 2,
+  "bookkeeperAckQuorum" : 2,
+  "managedLedgerMaxMarkDeleteRate" : 0.0
+}

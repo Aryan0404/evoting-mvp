@@ -1,0 +1,235 @@
+Multi-host run, Sun Nov 29 14:26:35 UTC 2026
+Failed steps: none
+
+Machines (private IPs; services as in docker-compose.multihost.yml):
+  vm1 10.160.0.7: 8 vCPU, 31 GB RAM, Intel(R) Xeon(R) CPU @ 2.80GHz, 7.0.0-1018-gcp, docker 29.10.1
+  vm2 10.160.0.8: 8 vCPU, 31 GB RAM, Intel(R) Xeon(R) CPU @ 2.80GHz, 7.0.0-1018-gcp, docker 29.10.1
+  vm3 10.160.0.9: 8 vCPU, 31 GB RAM, Intel(R) Xeon(R) CPU @ 2.80GHz, 7.0.0-1018-gcp, docker 29.10.1
+  vm4 10.160.0.10: 8 vCPU, 31 GB RAM, Intel(R) Xeon(R) CPU @ 2.80GHz, 7.0.0-1018-gcp, docker 29.10.1
+  vm5 10.160.0.15: 8 vCPU, 31 GB RAM, Intel(R) Xeon(R) CPU @ 2.80GHz, 7.0.0-1018-gcp, docker 29.10.1
+  vm6 10.160.0.11: 8 vCPU, 31 GB RAM, Intel(R) Xeon(R) CPU @ 2.80GHz, 7.0.0-1018-gcp, docker 29.10.1
+  vm7 10.160.0.14: 8 vCPU, 31 GB RAM, Intel(R) Xeon(R) CPU @ 2.80GHz, 7.0.0-1018-gcp, docker 29.10.1
+
+Round-trip times (ping, 20 packets):
+  vm3 -> vm1: rtt min/avg/max/mdev = 0.150/0.221/0.846/0.144 ms
+  vm1 -> vm2: rtt min/avg/max/mdev = 0.139/0.203/0.969/0.176 ms
+  vm4 -> vm1: rtt min/avg/max/mdev = 0.117/0.187/0.726/0.124 ms
+  vm4 -> vm3: rtt min/avg/max/mdev = 0.163/0.219/0.780/0.129 ms
+  vm5 -> vm1: rtt min/avg/max/mdev = 0.163/0.221/1.015/0.182 ms
+  vm4 -> vm5: rtt min/avg/max/mdev = 0.152/0.203/0.690/0.113 ms
+  vm6 -> vm1: rtt min/avg/max/mdev = 0.142/0.205/0.963/0.174 ms
+  vm4 -> vm6: rtt min/avg/max/mdev = 0.164/0.208/0.783/0.132 ms
+  vm7 -> vm1: rtt min/avg/max/mdev = 0.148/0.221/1.020/0.184 ms
+  vm4 -> vm7: rtt min/avg/max/mdev = 0.166/0.222/0.764/0.125 ms
+
+Storage nodes:
+{
+  "bookies" : [ {
+    "bookieId" : "bookie1:3181"
+  }, {
+    "bookieId" : "bookie4:3184"
+  }, {
+    "bookieId" : "bookie3:3183"
+  }, {
+    "bookieId" : "bookie2:3182"
+  } ]
+}
+
+Persistence:
+{
+  "bookkeeperEnsemble" : 3,
+  "bookkeeperWriteQuorum" : 2,
+  "bookkeeperAckQuorum" : 2,
+  "managedLedgerMaxMarkDeleteRate" : 0.0
+}
+
+=== scaleout_m1_r1.txt
+CLOSED LOOP  20,000 votes @ concurrency 100:  20,000 accepted, 207.0 votes/s, p50 476.0 ms, p95 626.9 ms, p99 764.5 ms  {'201': 20000}
+saved /app/paper/results/multihost/load_closed_m1_r1.json
+
+=== scaleout_m1_r2.txt
+CLOSED LOOP  20,000 votes @ concurrency 100:  20,000 accepted, 207.4 votes/s, p50 480.7 ms, p95 636.1 ms, p99 752.8 ms  {'201': 20000}
+saved /app/paper/results/multihost/load_closed_m1_r2.json
+
+=== scaleout_m1_r3.txt
+CLOSED LOOP  20,000 votes @ concurrency 100:  20,000 accepted, 205.0 votes/s, p50 478.0 ms, p95 637.7 ms, p99 783.3 ms  {'201': 20000}
+saved /app/paper/results/multihost/load_closed_m1_r3.json
+
+=== scaleout_m1_r4.txt
+CLOSED LOOP  20,000 votes @ concurrency 100:  20,000 accepted, 205.8 votes/s, p50 480.3 ms, p95 643.7 ms, p99 779.0 ms  {'201': 20000}
+saved /app/paper/results/multihost/load_closed_m1_r4.json
+
+=== scaleout_m1_r5.txt
+CLOSED LOOP  20,000 votes @ concurrency 100:  20,000 accepted, 206.9 votes/s, p50 480.2 ms, p95 620.8 ms, p99 740.1 ms  {'201': 20000}
+saved /app/paper/results/multihost/load_closed_m1_r5.json
+
+=== scaleout_m2_r1.txt
+CLOSED LOOP  40,000 votes @ concurrency 200:  39,999 accepted, 386.0 votes/s, p50 453.8 ms, p95 1221.4 ms, p99 1459.4 ms  {'201': 39999, '502': 1}
+  failures by reason: {'502 <html>\r\n<head><title>502 Bad Gateway</ti': 1}
+saved /app/paper/results/multihost/load_closed_m2_r1.json
+
+=== scaleout_m2_r2.txt
+CLOSED LOOP  40,000 votes @ concurrency 200:  40,000 accepted, 387.2 votes/s, p50 460.5 ms, p95 1173.7 ms, p99 1402.2 ms  {'201': 40000}
+saved /app/paper/results/multihost/load_closed_m2_r2.json
+
+=== scaleout_m2_r3.txt
+CLOSED LOOP  40,000 votes @ concurrency 200:  39,999 accepted, 385.3 votes/s, p50 447.3 ms, p95 1193.2 ms, p99 1417.5 ms  {'201': 39999, '502': 1}
+  failures by reason: {'502 <html>\r\n<head><title>502 Bad Gateway</ti': 1}
+saved /app/paper/results/multihost/load_closed_m2_r3.json
+
+=== scaleout_m2_r4.txt
+CLOSED LOOP  40,000 votes @ concurrency 200:  39,999 accepted, 383.5 votes/s, p50 389.2 ms, p95 1239.2 ms, p99 1527.4 ms  {'201': 39999, '502': 1}
+  failures by reason: {'502 <html>\r\n<head><title>502 Bad Gateway</ti': 1}
+saved /app/paper/results/multihost/load_closed_m2_r4.json
+
+=== scaleout_m2_r5.txt
+CLOSED LOOP  40,000 votes @ concurrency 200:  40,000 accepted, 382.5 votes/s, p50 430.8 ms, p95 1228.0 ms, p99 1501.2 ms  {'201': 40000}
+saved /app/paper/results/multihost/load_closed_m2_r5.json
+
+=== scaleout_m3_r1.txt
+CLOSED LOOP  60,000 votes @ concurrency 300:  60,000 accepted, 549.3 votes/s, p50 120.3 ms, p95 1754.9 ms, p99 2077.7 ms  {'201': 60000}
+saved /app/paper/results/multihost/load_closed_m3_r1.json
+
+=== scaleout_m3_r2.txt
+CLOSED LOOP  60,000 votes @ concurrency 300:  59,997 accepted, 548.3 votes/s, p50 117.4 ms, p95 1726.6 ms, p99 2041.2 ms  {'201': 59997, '502': 3}
+  failures by reason: {'502 <html>\r\n<head><title>502 Bad Gateway</ti': 3}
+saved /app/paper/results/multihost/load_closed_m3_r2.json
+
+=== scaleout_m3_r3.txt
+CLOSED LOOP  60,000 votes @ concurrency 300:  60,000 accepted, 550.8 votes/s, p50 124.1 ms, p95 1730.7 ms, p99 2037.8 ms  {'201': 60000}
+saved /app/paper/results/multihost/load_closed_m3_r3.json
+
+=== scaleout_m3_r4.txt
+CLOSED LOOP  60,000 votes @ concurrency 300:  59,997 accepted, 551.0 votes/s, p50 129.5 ms, p95 1731.6 ms, p99 2105.8 ms  {'201': 59997, '502': 3}
+  failures by reason: {'502 <html>\r\n<head><title>502 Bad Gateway</ti': 3}
+saved /app/paper/results/multihost/load_closed_m3_r4.json
+
+=== scaleout_m3_r5.txt
+CLOSED LOOP  60,000 votes @ concurrency 300:  59,997 accepted, 548.0 votes/s, p50 121.0 ms, p95 1749.2 ms, p99 2065.2 ms  {'201': 59997, '502': 3}
+  failures by reason: {'502 <html>\r\n<head><title>502 Bad Gateway</ti': 3}
+saved /app/paper/results/multihost/load_closed_m3_r5.json
+
+=== scaleout_m4_r1.txt
+CLOSED LOOP  80,000 votes @ concurrency 400:  79,968 accepted, 704.2 votes/s, p50 99.7 ms, p95 2292.2 ms, p99 2747.8 ms  {'201': 79968, '502': 1, '503': 31}
+  failures by reason: {'503 Service Unavailable': 31, '502 <html>\r\n<head><title>502 Bad Gateway</ti': 1}
+saved /app/paper/results/multihost/load_closed_m4_r1.json
+
+=== scaleout_m4_r2.txt
+CLOSED LOOP  80,000 votes @ concurrency 400:  79,976 accepted, 702.3 votes/s, p50 96.7 ms, p95 2322.8 ms, p99 2786.4 ms  {'201': 79976, '502': 3, '503': 21}
+  failures by reason: {'503 Service Unavailable': 21, '502 <html>\r\n<head><title>502 Bad Gateway</ti': 3}
+saved /app/paper/results/multihost/load_closed_m4_r2.json
+
+=== scaleout_m4_r3.txt
+CLOSED LOOP  80,000 votes @ concurrency 400:  79,967 accepted, 705.8 votes/s, p50 96.9 ms, p95 2286.5 ms, p99 2668.4 ms  {'201': 79967, '502': 5, '503': 28}
+  failures by reason: {'502 <html>\r\n<head><title>502 Bad Gateway</ti': 5, '503 Service Unavailable': 28}
+saved /app/paper/results/multihost/load_closed_m4_r3.json
+
+=== scaleout_m4_r4.txt
+CLOSED LOOP  80,000 votes @ concurrency 400:  79,985 accepted, 707.3 votes/s, p50 101.1 ms, p95 2292.4 ms, p99 2685.3 ms  {'201': 79985, '502': 9, '503': 6}
+  failures by reason: {'502 <html>\r\n<head><title>502 Bad Gateway</ti': 9, '503 Service Unavailable': 6}
+saved /app/paper/results/multihost/load_closed_m4_r4.json
+
+=== scaleout_m4_r5.txt
+CLOSED LOOP  80,000 votes @ concurrency 400:  79,975 accepted, 708.4 votes/s, p50 99.0 ms, p95 2325.3 ms, p99 2816.4 ms  {'201': 79975, '502': 4, '503': 21}
+  failures by reason: {'502 <html>\r\n<head><title>502 Bad Gateway</ti': 4, '503 Service Unavailable': 21}
+saved /app/paper/results/multihost/load_closed_m4_r5.json
+
+=== cpu_summary.txt
+scale_m3_r2    vm4  mean   9.8%  max  38.0%  (user+system CPU, 80 samples)
+scale_m3_r2    vm5  mean  48.9%  max  88.0%  (user+system CPU, 80 samples)
+scale_m3_r2    vm6  mean  49.1%  max  99.0%  (user+system CPU, 80 samples)
+scale_m3_r2    vm7  mean   0.0%  max   0.0%  (user+system CPU, 80 samples)
+scale_m3_r3    vm1  mean   6.9%  max  13.0%  (user+system CPU, 80 samples)
+scale_m3_r3    vm2  mean   2.0%  max   4.0%  (user+system CPU, 80 samples)
+scale_m3_r3    vm3  mean  67.5%  max 100.0%  (user+system CPU, 80 samples)
+scale_m3_r3    vm4  mean   9.9%  max  39.0%  (user+system CPU, 80 samples)
+scale_m3_r3    vm5  mean  49.1%  max  92.0%  (user+system CPU, 80 samples)
+scale_m3_r3    vm6  mean  51.2%  max  99.0%  (user+system CPU, 80 samples)
+scale_m3_r3    vm7  mean   0.0%  max   0.0%  (user+system CPU, 80 samples)
+scale_m3_r4    vm1  mean   6.4%  max  11.0%  (user+system CPU, 80 samples)
+scale_m3_r4    vm2  mean   1.9%  max   4.0%  (user+system CPU, 80 samples)
+scale_m3_r4    vm3  mean  67.4%  max 100.0%  (user+system CPU, 80 samples)
+scale_m3_r4    vm4  mean   9.9%  max  39.0%  (user+system CPU, 80 samples)
+scale_m3_r4    vm5  mean  49.4%  max  90.0%  (user+system CPU, 80 samples)
+scale_m3_r4    vm6  mean  51.0%  max 100.0%  (user+system CPU, 80 samples)
+scale_m3_r4    vm7  mean   0.0%  max   0.0%  (user+system CPU, 80 samples)
+scale_m3_r5    vm1  mean   5.8%  max   9.0%  (user+system CPU, 80 samples)
+scale_m3_r5    vm2  mean   1.9%  max   4.0%  (user+system CPU, 80 samples)
+scale_m3_r5    vm3  mean  67.8%  max 100.0%  (user+system CPU, 80 samples)
+scale_m3_r5    vm4  mean   9.8%  max  39.0%  (user+system CPU, 80 samples)
+scale_m3_r5    vm5  mean  49.0%  max  88.0%  (user+system CPU, 80 samples)
+scale_m3_r5    vm6  mean  50.3%  max  97.0%  (user+system CPU, 80 samples)
+scale_m3_r5    vm7  mean   0.0%  max   0.0%  (user+system CPU, 80 samples)
+scale_m4_r1    vm1  mean   6.3%  max  11.0%  (user+system CPU, 91 samples)
+scale_m4_r1    vm2  mean   2.4%  max   5.0%  (user+system CPU, 91 samples)
+scale_m4_r1    vm3  mean  62.2%  max 100.0%  (user+system CPU, 90 samples)
+scale_m4_r1    vm4  mean  11.5%  max  40.0%  (user+system CPU, 90 samples)
+scale_m4_r1    vm5  mean  43.9%  max  91.0%  (user+system CPU, 90 samples)
+scale_m4_r1    vm6  mean  44.2%  max  96.0%  (user+system CPU, 91 samples)
+scale_m4_r1    vm7  mean  42.5%  max  93.0%  (user+system CPU, 91 samples)
+scale_m4_r2    vm1  mean   7.2%  max  13.0%  (user+system CPU, 91 samples)
+scale_m4_r2    vm2  mean   1.2%  max   5.0%  (user+system CPU, 91 samples)
+scale_m4_r2    vm3  mean  61.9%  max 100.0%  (user+system CPU, 91 samples)
+scale_m4_r2    vm4  mean  11.3%  max  38.0%  (user+system CPU, 91 samples)
+scale_m4_r2    vm5  mean  42.4%  max  96.0%  (user+system CPU, 91 samples)
+scale_m4_r2    vm6  mean  42.6%  max  96.0%  (user+system CPU, 91 samples)
+scale_m4_r2    vm7  mean  42.4%  max  92.0%  (user+system CPU, 91 samples)
+scale_m4_r3    vm1  mean   7.4%  max  13.0%  (user+system CPU, 91 samples)
+scale_m4_r3    vm2  mean   0.9%  max   3.0%  (user+system CPU, 90 samples)
+scale_m4_r3    vm3  mean  62.1%  max 100.0%  (user+system CPU, 90 samples)
+scale_m4_r3    vm4  mean  11.3%  max  38.0%  (user+system CPU, 90 samples)
+scale_m4_r3    vm5  mean  43.1%  max  95.0%  (user+system CPU, 90 samples)
+scale_m4_r3    vm6  mean  42.9%  max  94.0%  (user+system CPU, 90 samples)
+scale_m4_r3    vm7  mean  42.6%  max  99.0%  (user+system CPU, 91 samples)
+scale_m4_r4    vm1  mean   6.3%  max  11.0%  (user+system CPU, 90 samples)
+scale_m4_r4    vm2  mean   2.4%  max   4.0%  (user+system CPU, 90 samples)
+scale_m4_r4    vm3  mean  62.1%  max 100.0%  (user+system CPU, 90 samples)
+scale_m4_r4    vm4  mean  11.6%  max  38.0%  (user+system CPU, 90 samples)
+scale_m4_r4    vm5  mean  43.2%  max  97.0%  (user+system CPU, 90 samples)
+scale_m4_r4    vm6  mean  43.1%  max  95.0%  (user+system CPU, 90 samples)
+scale_m4_r4    vm7  mean  43.3%  max  94.0%  (user+system CPU, 90 samples)
+scale_m4_r5    vm1  mean   6.4%  max  11.0%  (user+system CPU, 90 samples)
+scale_m4_r5    vm2  mean   2.3%  max   4.0%  (user+system CPU, 90 samples)
+scale_m4_r5    vm3  mean  61.9%  max 100.0%  (user+system CPU, 90 samples)
+scale_m4_r5    vm4  mean  11.4%  max  38.0%  (user+system CPU, 90 samples)
+scale_m4_r5    vm5  mean  43.0%  max  93.0%  (user+system CPU, 90 samples)
+scale_m4_r5    vm6  mean  43.0%  max  90.0%  (user+system CPU, 90 samples)
+scale_m4_r5    vm7  mean  43.1%  max  89.0%  (user+system CPU, 90 samples)
+
+=== run_log.txt
+[12:39:12] stopping anything left from an earlier run
+[12:39:37] vm1: ZooKeeper and cluster metadata
+[12:39:47] storage nodes: bookie1-2 on vm1, bookie3-4 on vm2; broker on vm1
+[12:40:05] vm3: databases, bulletin board, collectors, ledger writer, primary verifier
+[12:40:23] vm5: extra collector machine
+[12:41:52] vm6: extra collector machine
+[12:43:21] vm7: extra collector machine
+[12:44:48] vm4: forensic replica and load generator
+[12:45:51] setup complete
+[12:45:51] run started: smoke scaleout summary (REPEATS=5)
+[12:48:44] → smoke test
+[12:51:29] → scale-out: 1 collector machine(s), run 1
+[12:55:46] → scale-out: 1 collector machine(s), run 2
+[13:00:03] → scale-out: 1 collector machine(s), run 3
+[13:04:21] → scale-out: 1 collector machine(s), run 4
+[13:08:39] → scale-out: 1 collector machine(s), run 5
+[13:10:38] scale-out with 1 collector machine(s) done
+[13:12:58] → scale-out: 2 collector machine(s), run 1
+[13:17:39] → scale-out: 2 collector machine(s), run 2
+[13:22:21] → scale-out: 2 collector machine(s), run 3
+[13:27:02] → scale-out: 2 collector machine(s), run 4
+[13:31:44] → scale-out: 2 collector machine(s), run 5
+[13:34:07] scale-out with 2 collector machine(s) done
+[13:36:28] → scale-out: 3 collector machine(s), run 1
+[13:41:32] → scale-out: 3 collector machine(s), run 2
+[13:46:35] → scale-out: 3 collector machine(s), run 3
+[13:51:39] → scale-out: 3 collector machine(s), run 4
+[13:56:42] → scale-out: 3 collector machine(s), run 5
+[13:59:26] scale-out with 3 collector machine(s) done
+[14:01:46] → scale-out: 4 collector machine(s), run 1
+[14:07:11] → scale-out: 4 collector machine(s), run 2
+[14:12:35] → scale-out: 4 collector machine(s), run 3
+[14:17:59] → scale-out: 4 collector machine(s), run 4
+[14:23:23] → scale-out: 4 collector machine(s), run 5
+[14:26:27] scale-out with 4 collector machine(s) done
+[14:26:28] scale-out done

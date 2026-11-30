@@ -1,0 +1,29 @@
+[12:07:45] created .env with fresh random secrets
+[12:07:45] stopping anything left from an earlier run
+[12:07:47] vm1: ZooKeeper and cluster metadata
+[12:08:34] storage nodes: bookie1-2 on vm1, bookie3-4 on vm2; broker on vm1
+[12:09:08] vm3: databases, bulletin board, collectors, ledger writer, primary verifier
+[12:10:52] vm4: forensic replica and load generator
+[12:12:45] setup complete
+[12:12:45] run started: smoke fault partition summary (REPEATS=5)
+[12:14:02] → smoke test
+[12:15:29] → fault tolerance: 100 votes/s for 150 s with faults on schedule
+[12:15:32]    >>> run_started
+[12:16:02]    >>> kill_bookie evoting_bookie2 (SIGKILL on vm1; stays down)
+[12:16:33]    >>> kill_replica (SIGKILL on vm4)
+[12:16:48]    >>> restart_replica
+[12:17:15]    >>> kill_quorum evoting_bookie4 (SIGKILL on vm2; storage now below the ensemble size)
+[12:17:30]    >>> restore_quorum evoting_bookie4
+[12:17:31]    >>> quorum_registered evoting_bookie4
+[12:18:33] → verify every vote (bookie2 still down)
+[12:18:36]    >>> restart_bookie evoting_bookie2
+[12:18:36] fault test done
+[12:19:43] → partition: 100 votes/s for 120 s; vm3 cut off from vm1 for 30 s
+[12:19:47]    >>> run_started
+[12:20:27]    >>> partition_start (vm3 -> vm1 dropped)
+[12:20:58]    >>> partition_end
+[12:22:15] → verify every vote after the partition
+[12:22:17] partition test done
+[12:22:24] summary written to backend/paper/results/multihost/multihost_summary.txt
+[12:22:24] FINISHED in 9 min; failed steps: none
+[12:22:25] stopping all VMs in 2 minutes (results stay on vm4's disk). To download: gcloud compute instances start vm4 --zone=YOUR_ZONE

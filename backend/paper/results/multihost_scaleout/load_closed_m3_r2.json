@@ -1,0 +1,20 @@
+{
+  "votes": 60000,
+  "concurrency": 300,
+  "attempted": 60000,
+  "accepted": 59997,
+  "rejected_or_failed": 3,
+  "status_counts": {
+    "201": 59997,
+    "502": 3
+  },
+  "wall_s": 109.41,
+  "throughput_per_s": 548.3,
+  "p50_ms": 117.4,
+  "p95_ms": 1726.6,
+  "p99_ms": 2041.2,
+  "max_ms": 2922.2,
+  "errors": {
+    "502 <html>\r\n<head><title>502 Bad Gateway</ti": 3
+  }
+}

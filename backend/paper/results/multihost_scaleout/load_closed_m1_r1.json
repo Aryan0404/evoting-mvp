@@ -1,0 +1,17 @@
+{
+  "votes": 20000,
+  "concurrency": 100,
+  "attempted": 20000,
+  "accepted": 20000,
+  "rejected_or_failed": 0,
+  "status_counts": {
+    "201": 20000
+  },
+  "wall_s": 96.6,
+  "throughput_per_s": 207.0,
+  "p50_ms": 476.0,
+  "p95_ms": 626.9,
+  "p99_ms": 764.5,
+  "max_ms": 1145.4,
+  "errors": {}
+}

@@ -1,0 +1,46 @@
+Waiting for the replica to catch up ...
+Reading every ballot of this run back from the ledger ...
+
+======================================================================
+  SECTION 5.7 — FAULT TOLERANCE (4 bookies, E=3 / Qw=2 / Qa=2)
+======================================================================
+  t =  -10.6 s   run_started
+  t =   19.4 s   kill_bookie evoting_bookie2 (SIGKILL on vm1; stays down)
+  t =   50.4 s   kill_replica (SIGKILL on vm4)
+  t =   65.6 s   restart_replica
+  t =   92.0 s   kill_quorum evoting_bookie4 (SIGKILL on vm2; storage now below the ensemble size)
+  t =  107.5 s   restore_quorum evoting_bookie4
+  t =  108.1 s   quorum_registered evoting_bookie4
+  ------------------------------------------------------------------
+  Votes attempted                                              15000
+  Accepted (client view)                                       15000
+    of which needed a retry                                     1820
+    of which reply lost, then confirmed                            0
+  Failed after all retries                                         0
+  Accepted by server (ledger seq Δ)                            15000
+  Ballots read back from ledger                                15000
+    distinct tickets among them                                15000
+    second record of a ticket (lost reply)                         0
+  Ballots verified by replica                                  15000
+  LOST VOTES (receipts without a ballot)                           0
+  Told accepted, no ballot in the ledger                           0
+  Duplicate ledger entries                                         0
+  Replica == ledger (same ballots)                              True
+  Merkle roots equal (ledger vs replica)                        True
+  Longest pause with no vote accepted                       18.375 s
+  Latency p50/p99 before fault                       38.5 / 143.2 ms
+  Latency p50/p99 first 10 s after fault              38.3 / 91.1 ms
+  Latency p50/p99 after recovery                   45.8 / 34450.7 ms
+  Replica downtime                                            15.1 s
+  Replica back in sync after restart                           1.1 s
+  Integrity alerts during faults (false +)                         0
+  QUORUM LOSS: storage below ensemble for                     15.5 s
+    votes cast during the outage                                1550
+    eventually accepted (voter app retries)                     1550
+    accepted while quorum was lost                                 0
+    first acceptance after restore                            3.18 s
+    max latency of an outage vote                             48.9 s
+  Liveness rounds LIVE / STALE / DIVERGED                 33 / 0 / 0
+  ------------------------------------------------------------------
+  RESULT: PASS — no vote lost, every accepted voter has a ballot, replica identical
+======================================================================

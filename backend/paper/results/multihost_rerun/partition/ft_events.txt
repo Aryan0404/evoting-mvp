@@ -1,0 +1,3 @@
+1795954787.018 run_started
+1795954827.042 partition_start (vm3 -> vm1 dropped)
+1795954858.650 partition_end

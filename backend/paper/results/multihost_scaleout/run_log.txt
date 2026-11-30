@@ -1,0 +1,39 @@
+[12:39:12] stopping anything left from an earlier run
+[12:39:37] vm1: ZooKeeper and cluster metadata
+[12:39:47] storage nodes: bookie1-2 on vm1, bookie3-4 on vm2; broker on vm1
+[12:40:05] vm3: databases, bulletin board, collectors, ledger writer, primary verifier
+[12:40:23] vm5: extra collector machine
+[12:41:52] vm6: extra collector machine
+[12:43:21] vm7: extra collector machine
+[12:44:48] vm4: forensic replica and load generator
+[12:45:51] setup complete
+[12:45:51] run started: smoke scaleout summary (REPEATS=5)
+[12:48:44] → smoke test
+[12:51:29] → scale-out: 1 collector machine(s), run 1
+[12:55:46] → scale-out: 1 collector machine(s), run 2
+[13:00:03] → scale-out: 1 collector machine(s), run 3
+[13:04:21] → scale-out: 1 collector machine(s), run 4
+[13:08:39] → scale-out: 1 collector machine(s), run 5
+[13:10:38] scale-out with 1 collector machine(s) done
+[13:12:58] → scale-out: 2 collector machine(s), run 1
+[13:17:39] → scale-out: 2 collector machine(s), run 2
+[13:22:21] → scale-out: 2 collector machine(s), run 3
+[13:27:02] → scale-out: 2 collector machine(s), run 4
+[13:31:44] → scale-out: 2 collector machine(s), run 5
+[13:34:07] scale-out with 2 collector machine(s) done
+[13:36:28] → scale-out: 3 collector machine(s), run 1
+[13:41:32] → scale-out: 3 collector machine(s), run 2
+[13:46:35] → scale-out: 3 collector machine(s), run 3
+[13:51:39] → scale-out: 3 collector machine(s), run 4
+[13:56:42] → scale-out: 3 collector machine(s), run 5
+[13:59:26] scale-out with 3 collector machine(s) done
+[14:01:46] → scale-out: 4 collector machine(s), run 1
+[14:07:11] → scale-out: 4 collector machine(s), run 2
+[14:12:35] → scale-out: 4 collector machine(s), run 3
+[14:17:59] → scale-out: 4 collector machine(s), run 4
+[14:23:23] → scale-out: 4 collector machine(s), run 5
+[14:26:27] scale-out with 4 collector machine(s) done
+[14:26:28] scale-out done
+[14:26:35] summary written to backend/paper/results/multihost/multihost_summary.txt
+[14:26:35] FINISHED in 100 min; failed steps: none
+[14:26:36] stopping all VMs in 2 minutes (results stay on vm4's disk). To download: gcloud compute instances start vm4 --zone=YOUR_ZONE
